@@ -1,0 +1,34 @@
+@{
+    // Đang ở trang chi tiết thì báo cho trợ lý biết khách đang xem cuốn nào
+    var route = ViewContext.RouteData.Values;
+    var bookId = (string)route["controller"] == "Book" && (string)route["action"] == "Detail" ? route["id"]?.ToString() : null;
+}
+<link rel="stylesheet" href="/Asset/css/chat.css" />
+<div id="chat" data-book="@bookId" data-lang="@L.Code"
+     data-hello="@L["Chào bạn! Mình giúp bạn tìm sách trong cửa hàng. Bạn đang muốn đọc gì?"]"
+     data-error="@L["Không thể kết nối đến máy chủ."]"
+     data-slow="@L["Bạn gửi hơi nhanh, chờ một chút rồi thử lại nhé."]"
+     data-add="@L["Add to Cart"]">
+    <button type="button" class="chat-open" aria-expanded="false" aria-controls="chat-panel">
+        <span aria-hidden="true">💬</span> @L["Hỏi về sách"]
+    </button>
+    <section id="chat-panel" class="chat-panel" role="dialog" aria-label="@L["Trợ lý tìm sách"]" hidden>
+        <header class="chat-head">
+            <strong>@L["Trợ lý tìm sách"]</strong>
+            <button type="button" class="chat-clear" title="@L["Bắt đầu lại"]" aria-label="@L["Bắt đầu lại"]">↺</button>
+            <button type="button" class="chat-close" title="@L["Đóng"]" aria-label="@L["Đóng"]">×</button>
+        </header>
+        <div class="chat-log" role="log" aria-live="polite"></div>
+        <div class="chat-hints">
+            <button type="button">@L["Gợi ý truyện tranh dưới 15.000₫"]</button>
+            <button type="button">@L["Có sách nào dạy nấu ăn không?"]</button>
+            <button type="button">@L["Tìm sách của Agatha Christie"]</button>
+        </div>
+        <form class="chat-form">
+            <input type="text" maxlength="500" autocomplete="off" aria-label="@L["Nhập câu hỏi..."]" placeholder="@L["Nhập câu hỏi..."]" />
+            <button type="submit">@L["Gửi"]</button>
+        </form>
+        <p class="chat-note">@L["Câu trả lời do AI (Google Gemini) viết, có thể sai. Đừng gửi thông tin cá nhân."]</p>
+    </section>
+</div>
+<script src="/Asset/js/chat.js" defer></script>

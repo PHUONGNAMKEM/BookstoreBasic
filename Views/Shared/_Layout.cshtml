@@ -252,6 +252,11 @@
 
     @RenderSection("Scripts", required: false)
 
+    @if (!hideHeader && WebBanSach.Services.ChatBot.IsEnabled(Config))
+    {
+        @await Html.PartialAsync("_ChatWidget")
+    }
+
     <!-- Script xử lý AJAX -->
 
     <script>
@@ -259,7 +264,7 @@
         window.addToCartUrl = '@Url.Action("AddToCart", "Cart")';
 
         $(document).ready(function () {
-            $('.add-to-cart-btn').click(function (e) {
+            $(document).on('click', '.add-to-cart-btn', function (e) {
                 e.preventDefault();
                 var bookId = $(this).data('id');
                 var url = window.addToCartUrl;

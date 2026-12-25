@@ -21,3 +21,16 @@ Giao diện có tiếng Việt và tiếng Anh, bấm VI | EN trên thanh menu �
 Trong view viết `@L["Giỏ hàng"]`, trong controller viết `lang["..."]`. Khoá là câu gốc, bản dịch nằm ở `i18n/vi.json` và `i18n/en.json`. Giá tiền dùng `@L.Money(...)`, ngày dùng `@L.Date(...)`.
 
 `database/updates.sql` chỉnh lại giá sách cho database đang chạy. Script cài đặt tự chạy file này mỗi lần, chạy lại nhiều lần không đổi kết quả. Chạy trên máy thì tự chạy file này sau khi nạp dữ liệu.
+
+## Khung chat tư vấn sách
+
+Khách hỏi bằng tiếng Việt hoặc tiếng Anh, trợ lý tra kho sách trong database rồi trả lời, kèm ảnh, giá và nút thêm vào giỏ. Dùng Google Gemini, có gói miễn phí.
+
+| File | Việc |
+|---|---|
+| `prompts/chatbot.md` | Lời nhắc cho AI. Muốn đổi cách trả lời thì sửa file này |
+| `Services/ChatBot.cs` | Gọi Gemini và tra kho sách |
+| `Controllers/ChatController.cs` | Nhận câu hỏi từ trình duyệt |
+| `Views/Shared/_ChatWidget.cshtml`, `wwwroot/Asset/js/chat.js`, `wwwroot/Asset/css/chat.css` | Giao diện khung chat |
+
+Lấy khoá ở https://aistudio.google.com/apikey rồi chạy `bash deploy/set-gemini-key.sh` trên VPS. Chạy trên máy thì đặt biến môi trường `Gemini__ApiKey`. Chưa có khoá thì khung chat tự ẩn. Không ghi khoá vào code hay đưa lên GitHub.

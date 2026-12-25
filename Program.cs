@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text.Encodings.Web;
 using System.Text.Unicode;
+using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Identity;
@@ -8,6 +9,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.WebEncoders;
 using Microsoft.Extensions.FileProviders;
 using WebBanSach.Models;
+using WebBanSach.Services;
 
 // Số và ngày hiển thị giống nhau trên Windows lẫn Linux
 CultureInfo.DefaultThreadCurrentCulture = CultureInfo.DefaultThreadCurrentUICulture = new CultureInfo("en-US");
@@ -40,6 +42,17 @@ builder.Services.AddSession(o =>
 });
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<Lang>();
+builder.Services.AddHttpClient<ChatBot>(c => c.Timeout = TimeSpan.FromSeconds(25));
+// Mỗi địa chỉ được gửi 10 tin liền nhau, sau đó 3 tin một phút, để một người không dùng hết lượt miễn phí
+builder.Services.AddRateLimiter(o =>
+{
+    o.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    o.AddPolicy("chat", context => RateLimitPartition.GetTokenBucketLimiter(
+        context.Connection.RemoteIpAddress?.ToString() ?? "", _ => new TokenBucketRateLimiterOptions
+        {
+            TokenLimit = 10, TokensPerPeriod = 1, ReplenishmentPeriod = TimeSpan.FromSeconds(20), QueueLimit = 0
+        }));
+});
 // Giữ nguyên chữ tiếng Việt trong HTML thay vì đổi thành mã &#x...;
 builder.Services.Configure<WebEncoderOptions>(o => o.TextEncoderSettings = new TextEncoderSettings(UnicodeRanges.All));
 var keys = builder.Configuration["DataProtection:Path"];
@@ -62,6 +75,7 @@ app.UseRouting();
 app.UseAuthentication();
 app.UseAuthorization();
 app.UseSession();
+app.UseRateLimiter();
 
 app.MapGet("/health", async (ApplicationDbContext db) =>
     await db.Database.CanConnectAsync() ? Results.Ok("ok") : Results.StatusCode(503));
