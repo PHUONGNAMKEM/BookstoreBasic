@@ -1,898 +1,396 @@
-﻿using Microsoft.AspNet.Identity;
-using Microsoft.AspNet.Identity.Owin;
-using System;
-using System.Collections.Generic;
-using System.Data.Entity;
-using System.IO;
-using System.Linq;
-using System.Threading.Tasks;
-using System.Web;
-using System.Web.Mvc;
-using WebBanSach.App_Start;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using WebBanSach.Models;
-using WebBanSach.Services;
 
+using Microsoft.AspNetCore.Mvc.Filters;
+using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace WebBanSach.Controllers
 {
+    /// <summary>
+    /// Mọi trang trong khu quản trị đều kiểm tra quyền Admin tại một chỗ (OnActionExecutionAsync).
+    /// Bản gốc kiểm tra riêng từng hàm và bỏ sót duyệt đơn, nhà cung cấp, chi tiết phiếu nhập.
+    /// </summary>
     [Authorize]
-    public class AdminController : Controller
+    public class AdminController(ApplicationDbContext db, UserManager<ApplicationUser> users, IConfiguration config, IWebHostEnvironment env) : Controller
     {
-
-
-        private readonly ApplicationDbContext db = new ApplicationDbContext();
-        private ApplicationUserManager _userManager;
-
-        public AdminController()
+        public override async Task OnActionExecutionAsync(ActionExecutingContext context, ActionExecutionDelegate next)
         {
+            var user = await users.GetUserAsync(User);
+            if (user?.Role != "Admin") context.Result = RedirectToAction("Index", "Home");
+            else await next();
         }
 
-        public AdminController(ApplicationUserManager userManager)
-        {
-            _userManager = userManager;
-        }
-
-        public ApplicationUserManager UserManager
-        {
-            get
-            {
-                return _userManager ?? HttpContext.GetOwinContext().GetUserManager<ApplicationUserManager>();
-            }
-            private set
-            {
-                _userManager = value;
-            }
-        }
-        // GET: Admin
         public ActionResult Index()
         {
-            if (User.Identity.IsAuthenticated)
-            {
-                var user = db.Users.FirstOrDefault(u => u.UserName == User.Identity.Name);
-                if (user != null && user.Role == "Admin")
-                {
-                    // Lấy số lượng sách
-                    ViewBag.TotalBooks = db.Books.Count();
-
-                    // Lấy số lượng người dùng (trừ admin nếu cần)
-                    ViewBag.TotalUsers = db.Users.Count();
-
-                    // Lấy số lượng đơn hàng
-                    ViewBag.TotalOrders = db.Orders.Count();
-
-                    return View(); // Cho truy cập
-                }
-            }
-            return RedirectToAction("Index", "Home");
+            ViewBag.TotalBooks = db.Books.Count();
+            ViewBag.TotalUsers = db.Users.Count();
+            ViewBag.TotalOrders = db.Orders.Count();
+            return View();
         }
 
+        // ===== Sách =====
         public ActionResult Books(int page = 1)
         {
-            if (User.Identity.IsAuthenticated)
-            {
-                var user = db.Users.FirstOrDefault(u => u.UserName == User.Identity.Name);
-                if (user != null && user.Role == "Admin")
-                {
-                    int pageSize = 100;
-                    var totalBooks = db.Books.Count();
-                    var totalPages = (int)Math.Ceiling((double)totalBooks / pageSize);
-                    var books = db.Books.Include("Category").OrderBy(b => b.Id).Skip((page - 1) * pageSize).Take(pageSize).ToList();
-                    ViewBag.CurrentPage = page;
-                    ViewBag.TotalPages = totalPages;
-                    return View(books);
-                }
-            }
-            return RedirectToAction("Index", "Home");
+            const int pageSize = 100;
+            ViewBag.TotalPages = Math.Max(1, (int)Math.Ceiling(db.Books.Count() / (double)pageSize));
+            ViewBag.CurrentPage = page = Math.Clamp(page, 1, (int)ViewBag.TotalPages);
+            return View(db.Books.AsNoTracking().Include(b => b.Category).OrderBy(b => b.Id)
+                .Skip((page - 1) * pageSize).Take(pageSize).ToList());
         }
 
-        public ActionResult Users()
-        {
-            if (User.Identity.IsAuthenticated)
-            {
-                var user = db.Users.FirstOrDefault(u => u.UserName == User.Identity.Name);
-                if (user != null && user.Role == "Admin")
-                {
-                    var users = db.Users.ToList();
-                    return View(users);
-                }
-            }
-            return RedirectToAction("Index", "Home");
-
-
-        }
-
-        public ActionResult Orders()
-        {
-            if (User.Identity.IsAuthenticated)
-            {
-                var user = db.Users.FirstOrDefault(u => u.UserName == User.Identity.Name);
-                if (user != null && user.Role == "Admin")
-                {
-                    var orders = db.Orders.ToList();
-                    return View(orders);
-                }
-            }
-            return RedirectToAction("Index", "Home");
-        }
-
-        public ActionResult PhieuNhaps()
-        {
-            if (User.Identity.IsAuthenticated)
-            {
-                var user = db.Users.FirstOrDefault(x => x.UserName == User.Identity.Name);
-                if (user != null && user.Role == "Admin")
-                {
-                    var list = db.PhieuNhaps.Include("NhaCungCap").ToList();
-                    return View(list);
-                }
-            }
-            return RedirectToAction("Index", "Home");
-        }
-        public ActionResult ChiTietPhieuNhap(int id)
-        {
-            var phieu = db.PhieuNhaps
-                .Include("ChiTietPhieuNhaps.Book")
-                .Include("NhaCungCap")
-                .FirstOrDefault(p => p.Id == id);
-
-            if (phieu == null)
-            {
-                return HttpNotFound();
-            }
-
-            return View(phieu);
-        }
-
-
-        //===============================================Quản lý user
-        //Thêm
-        public ActionResult Create_user()
-        {
-            if (User.Identity.IsAuthenticated)
-            {
-                var usercurrent = db.Users.FirstOrDefault(x => x.UserName == User.Identity.Name);
-                if (usercurrent != null && usercurrent.Role == "Admin")
-                {
-                    return View();
-                }
-            }
-            return RedirectToAction("Index", "Home");
-        }
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public ActionResult Create_user(ApplicationUser user)
-        {
-            if (User.Identity.IsAuthenticated)
-            {
-                var usercurrent = db.Users.FirstOrDefault(x => x.UserName == User.Identity.Name);
-                if (usercurrent != null && usercurrent.Role == "Admin")
-                {
-                    if (ModelState.IsValid)
-                    {
-                        UserManager.Create(user);
-                        return RedirectToAction("Users", "Admin");
-                    }
-
-                }
-            }
-            return RedirectToAction("Index", "Home");
-        }
-
-        //Sửa
-        public ActionResult Edit_user(string id)
-        {
-            if (User.Identity.IsAuthenticated)
-            {
-                var usercurrent = db.Users.FirstOrDefault(x => x.UserName == User.Identity.Name);
-                if (usercurrent != null && usercurrent.Role == "Admin")
-                {
-                    if (id == null) return HttpNotFound();
-                    var user = UserManager.FindById(id);
-                    if (user == null) return HttpNotFound();
-                    return View(user);
-
-                }
-
-            }
-            return RedirectToAction("Index", "Home");
-        }
-
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public ActionResult Edit_user(ApplicationUser user)
-        {
-            if (User.Identity.IsAuthenticated)
-            {
-                var usercurrent = db.Users.FirstOrDefault(x => x.UserName == User.Identity.Name);
-                if (usercurrent != null && usercurrent.Role == "Admin")
-                {
-                    if (ModelState.IsValid)
-                    {
-                        var existingUser = UserManager.FindById(user.Id);
-                        if (existingUser != null)
-                        {
-                            existingUser.UserName = user.UserName;
-                            existingUser.FullName = user.FullName;
-                            existingUser.Email = user.Email;
-                            existingUser.Role = user.Role;
-                            UserManager.Update(existingUser);
-                            return RedirectToAction("Users", "Admin");
-                        }
-                    }
-                }
-
-            }
-            return RedirectToAction("Index", "Home");
-
-
-        }
-
-
-
-        //Xóa
-        public ActionResult Delete_user(string id)
-        {
-            if (User.Identity.IsAuthenticated)
-            {
-                var usercurrent = db.Users.FirstOrDefault(x => x.UserName == User.Identity.Name);
-                if (usercurrent != null && usercurrent.Role == "Admin")
-                {
-                    if (id == null) return HttpNotFound();
-                    var user = db.Users.FirstOrDefault(x => x.Id == id);
-                    return View(user);
-
-                }
-
-            }
-            return RedirectToAction("Index", "Home");
-
-        }
-
-        [HttpPost, ActionName("Delete")]
-        public ActionResult Delete_user_confirmed(string id)
-        {
-            if (User.Identity.IsAuthenticated)
-            {
-                var usercurrent = db.Users.FirstOrDefault(x => x.UserName == User.Identity.Name);
-                if (usercurrent != null && usercurrent.Role == "Admin")
-                {
-                    var user = db.Users.Find(id);
-                    if (user != null)
-                    {
-                        db.Users.Remove(user);
-                        db.SaveChanges();
-                    }
-                    return RedirectToAction("Users", "Admin");
-
-                }
-
-            }
-            return RedirectToAction("Index", "Home");
-
-        }
-
-
-
-        //===============================================Quản lý sách
-
-        //Thêm sách
         public ActionResult Create_book()
         {
-            if (User.Identity.IsAuthenticated)
-            {
-                var usercurrent = db.Users.FirstOrDefault(x => x.UserName == User.Identity.Name);
-                if (usercurrent != null && usercurrent.Role == "Admin")
-                {
-                    ViewBag.CategoryId = new SelectList(db.Categories, "Id", "Name");
-                    return View();
-                }
-            }
-            return RedirectToAction("Index", "Home");
+            DanhSachTheLoai();
+            return View();
         }
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public ActionResult Create_book(Book book, HttpPostedFileBase imageFile)
+
+        [HttpPost, ValidateAntiForgeryToken]
+        public ActionResult Create_book(Book book, IFormFile imageFile)
         {
-            if (User.Identity.IsAuthenticated)
+            if (ModelState.IsValid && LuuAnh(imageFile, out var url))
             {
-                var usercurrent = db.Users.FirstOrDefault(x => x.UserName == User.Identity.Name);
-                if (usercurrent != null && usercurrent.Role == "Admin")
-                {
-                    if (ModelState.IsValid)
-                    {
-                        // Xử lý upload ảnh nếu có file được chọn
-                        if (imageFile != null && imageFile.ContentLength > 0)
-                        {
-                            // Đảm bảo file là ảnh (kiểm tra phần mở rộng)
-                            var allowedExtensions = new[] { ".jpg", ".jpeg", ".png", ".gif" };
-                            var extension = Path.GetExtension(imageFile.FileName).ToLower();
-                            if (!allowedExtensions.Contains(extension))
-                            {
-                                ModelState.AddModelError("imageFile", "Vui lòng chọn file ảnh có định dạng .jpg, .jpeg, .png hoặc .gif.");
-                                ViewBag.CategoryId = new SelectList(db.Categories, "Id", "Name", book.CategoryId);
-                                return View(book);
-                            }
-
-                            // Đường dẫn thư mục lưu ảnh trong dự án: Asset/images
-                            var uploadDir = Server.MapPath("~/Asset/images");
-                            if (!Directory.Exists(uploadDir))
-                            {
-                                Directory.CreateDirectory(uploadDir); // Tạo thư mục nếu chưa tồn tại
-                            }
-
-                            // Tạo tên file duy nhất để tránh trùng lặp
-                            var fileName = Guid.NewGuid().ToString() + extension;
-                            var path = Path.Combine(uploadDir, fileName);
-
-                            // Lưu file vào thư mục Asset/images
-                            imageFile.SaveAs(path);
-
-                            // Cập nhật đường dẫn ImageUrl
-                            book.ImageUrl = "/Asset/images/" + fileName;
-                        }
-                        else
-                        {
-                            // Nếu không có file ảnh, có thể đặt ImageUrl mặc định hoặc để trống
-                            book.ImageUrl = null; // Hoặc một giá trị mặc định
-                        }
-
-                        // Thêm sách vào cơ sở dữ liệu
-                        db.Books.Add(book);
-                        db.SaveChanges();
-
-                        return RedirectToAction("Books", "Admin");
-                    }
-
-                    // Nếu ModelState không hợp lệ, trả về view với dữ liệu hiện tại
-                    ViewBag.CategoryId = new SelectList(db.Categories, "Id", "Name", book.CategoryId);
-                    return View(book);
-                }
+                book.ImageUrl = url;
+                db.Books.Add(book);
+                db.SaveChanges();
+                return RedirectToAction("Books");
             }
-
-            return RedirectToAction("Index", "Home");
+            DanhSachTheLoai(book.CategoryId);
+            return View(book);
         }
 
-        //Sửa sách
         public ActionResult Edit_book(int id)
         {
-            if (User.Identity.IsAuthenticated)
-            {
-                var usercurrent = db.Users.FirstOrDefault(x => x.UserName == User.Identity.Name);
-                if (usercurrent != null && usercurrent.Role == "Admin")
-                {
-
-                    var book = db.Books.FirstOrDefault(x => x.Id == id);
-
-                    ViewBag.CategoryId = new SelectList(db.Categories, "Id", "Name", book.CategoryId);
-                    return View(book);
-                }
-            }
-            return RedirectToAction("Index", "Home");
+            var book = db.Books.Include(b => b.Category).FirstOrDefault(x => x.Id == id);
+            if (book == null) return NotFound();
+            DanhSachTheLoai(book.CategoryId);
+            return View(book);
         }
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public ActionResult Edit_book(Book book, HttpPostedFileBase imageFile)
+
+        [HttpPost, ValidateAntiForgeryToken]
+        public ActionResult Edit_book(Book book, IFormFile imageFile)
         {
-            if (User.Identity.IsAuthenticated)
+            var existing = db.Books.Find(book.Id);
+            if (existing == null) return RedirectToAction("Books");
+            if (ModelState.IsValid && LuuAnh(imageFile, out var url))
             {
-                var usercurrent = db.Users.FirstOrDefault(x => x.UserName == User.Identity.Name);
-                if (usercurrent != null && usercurrent.Role == "Admin")
-                {
-                    if (ModelState.IsValid)
-                    {
-                        var existingBook = db.Books.Find(book.Id);
-                        if (existingBook != null)
-                        {
-                            // Cập nhật các trường thông tin sách
-                            existingBook.Title = book.Title;
-                            existingBook.Description = book.Description;
-                            existingBook.Author = book.Author;
-                            existingBook.Price = book.Price;
-                            existingBook.CategoryId = book.CategoryId;
-
-                            // Xử lý upload ảnh nếu có file được chọn
-                            if (imageFile != null && imageFile.ContentLength > 0)
-                            {
-                                // Đảm bảo file là ảnh (kiểm tra phần mở rộng)
-                                var allowedExtensions = new[] { ".jpg", ".jpeg", ".png", ".gif" };
-                                var extension = Path.GetExtension(imageFile.FileName).ToLower();
-                                if (!allowedExtensions.Contains(extension))
-                                {
-                                    ModelState.AddModelError("imageFile", "Vui lòng chọn file ảnh có định dạng .jpg, .jpeg, .png hoặc .gif.");
-                                    ViewBag.CategoryId = new SelectList(db.Categories, "Id", "Name", book.CategoryId);
-                                    return View(book);
-                                }
-
-                                // Đường dẫn thư mục lưu ảnh trong dự án: Asset/images
-                                var uploadDir = Server.MapPath("~/Asset/images");
-                                if (!Directory.Exists(uploadDir))
-                                {
-                                    Directory.CreateDirectory(uploadDir); // Tạo thư mục nếu chưa tồn tại
-                                }
-
-                                // Tạo tên file duy nhất để tránh trùng lặp
-                                var fileName = Guid.NewGuid().ToString() + extension;
-                                var path = Path.Combine(uploadDir, fileName);
-
-                                // Lưu file vào thư mục Asset/images
-                                imageFile.SaveAs(path);
-
-                                // Xóa ảnh cũ nếu có
-                                if (!string.IsNullOrEmpty(existingBook.ImageUrl))
-                                {
-                                    var oldImagePath = Server.MapPath(existingBook.ImageUrl);
-                                    if (System.IO.File.Exists(oldImagePath))
-                                    {
-                                        System.IO.File.Delete(oldImagePath);
-                                    }
-                                }
-
-                                // Cập nhật đường dẫn ImageUrl
-                                existingBook.ImageUrl = "/Asset/images/" + fileName;
-                            }
-
-                            // Lưu thay đổi vào cơ sở dữ liệu
-                            db.SaveChanges();
-
-                            return RedirectToAction("Books", "Admin");
-                        }
-                        else
-                        {
-
-                            return RedirectToAction("Books", "Admin");
-                        }
-                    }
-
-                    // Nếu ModelState không hợp lệ, trả về view với dữ liệu hiện tại
-                    ViewBag.CategoryId = new SelectList(db.Categories, "Id", "Name", book.CategoryId);
-                    return View(book);
-                }
+                existing.Title = book.Title;
+                existing.Description = book.Description;
+                existing.Author = book.Author;
+                existing.Price = book.Price;
+                existing.CategoryId = book.CategoryId;
+                var old = existing.ImageUrl;
+                if (url != null) existing.ImageUrl = url;
+                db.SaveChanges();
+                // Chỉ xoá ảnh do người dùng tải lên, không đụng ảnh có sẵn của giao diện
+                if (url != null && old?.StartsWith("/uploads/") == true)
+                    System.IO.File.Delete(Path.Combine(ThuMucAnh, Path.GetFileName(old)));
+                return RedirectToAction("Books");
             }
-            TempData["ErrorMessage"] = "Bạn không có quyền thực hiện hành động này.";
-            return RedirectToAction("Index", "Home");
+            DanhSachTheLoai(book.CategoryId);
+            book.ImageUrl = existing.ImageUrl;
+            book.Category = db.Categories.Find(book.CategoryId) ?? new Category();
+            return View(book);
         }
-        //Xóa sách
 
         public ActionResult Delete_book(int id)
         {
-            if (User.Identity.IsAuthenticated)
-            {
-                var usercurren = db.Users.FirstOrDefault(x => x.UserName == User.Identity.Name);
-                if (usercurren != null && usercurren.Role == "Admin")
-                {
-                    var book = db.Books.Find(id);
-                    if (book == null) return HttpNotFound();
-                    return View(book);
-                }
-            }
-            return RedirectToAction("Index", "Home");
+            var book = db.Books.Include(b => b.Category).FirstOrDefault(b => b.Id == id);
+            return book == null ? NotFound() : View(book);
         }
 
-        [HttpPost, ActionName("Delete_book")]
-        [ValidateAntiForgeryToken]
+        [HttpPost, ActionName("Delete_book"), ValidateAntiForgeryToken]
         public ActionResult Delete_book_confirmed(int id)
         {
-            if (User.Identity.IsAuthenticated)
+            if (db.OrderDetails.Any(o => o.BookId == id))
             {
-                var usercurren = db.Users.FirstOrDefault(x => x.UserName == User.Identity.Name);
-                if (usercurren != null && usercurren.Role == "Admin")
-                {
-                    // Kiểm tra xem sách có đang được sử dụng trong đơn hàng không
-                    var orderdetails = db.OrderDetails.Any(o => o.BookId == id);
-                    if (orderdetails)
-                    {
-                        TempData["ErrorMessage"] = "Không thể xóa sách vì sách đang được sử dụng trong đơn hàng.";
-                        return RedirectToAction("Delete_book", "Admin");
-                    }
-
-                    // Nếu không có đơn hàng liên quan, tiến hành xóa sách
-                    var existingBook = db.Books.Find(id);
-                    if (existingBook != null)
-                    {
-                        try
-                        {
-                            db.Books.Remove(existingBook);
-                            db.SaveChanges();
-
-                        }
-                        catch (Exception ex)
-                        {
-                            TempData["ErrorMessage"] = "Có lỗi xảy ra khi xóa sách: " + ex.Message;
-                        }
-                    }
-                    else
-                    {
-                        TempData["ErrorMessage"] = "Không tìm thấy sách để xóa.";
-                    }
-                    return RedirectToAction("Books", "Admin");
-                }
+                TempData["ErrorMessage"] = "Không thể xóa sách vì sách đang được sử dụng trong đơn hàng.";
+                return RedirectToAction("Delete_book", new { id });
             }
-            TempData["ErrorMessage"] = "Bạn không có quyền thực hiện hành động này.";
-            return RedirectToAction("Index", "Home");
+            db.Books.Where(b => b.Id == id).ExecuteDelete();
+            return RedirectToAction("Books");
         }
 
-        //===============================================Quản lý đơn hàng
-        //Thêm
-        public ActionResult Create_order()
+        // ===== Người dùng =====
+        public ActionResult Users() => View(db.Users.AsNoTracking().ToList());
+
+        public ActionResult Create_user() => View();
+
+        [HttpPost, ValidateAntiForgeryToken]
+        public async Task<ActionResult> Create_user(string userName, string fullName, string email, string role)
         {
-            if (User.Identity.IsAuthenticated)
+            // Như bản gốc: tài khoản tạo ở đây chưa có mật khẩu
+            var user = new ApplicationUser { UserName = userName, FullName = fullName, Email = email, Role = role };
+            if (string.IsNullOrWhiteSpace(fullName)) ModelState.AddModelError("FullName", "Vui lòng nhập họ tên.");
+            else
             {
-                var usercurrent = db.Users.FirstOrDefault(x => x.UserName == User.Identity.Name);
-                if (usercurrent != null && usercurrent.Role == "Admin")
-                {
-                    return View();
-
-                }
+                var result = await users.CreateAsync(user);
+                if (result.Succeeded) return RedirectToAction("Users");
+                ModelState.AddModelError("UserName", result.Errors.First().Description);
             }
-            return RedirectToAction("Index", "Home");
+            return View(user);
         }
 
-        [HttpPost]
-        [ValidateAntiForgeryToken]
+        public async Task<ActionResult> Edit_user(string id)
+        {
+            var user = await users.FindByIdAsync(id ?? "");
+            return user == null ? NotFound() : View(user);
+        }
+
+        [HttpPost, ValidateAntiForgeryToken]
+        public async Task<ActionResult> Edit_user(string id, string userName, string fullName, string email, string role)
+        {
+            var user = await users.FindByIdAsync(id ?? "");
+            if (user == null) return NotFound();
+            user.UserName = userName;
+            user.FullName = fullName;
+            user.Email = email;
+            user.Role = role;
+            if (string.IsNullOrWhiteSpace(fullName)) ModelState.AddModelError("FullName", "Vui lòng nhập họ tên.");
+            else
+            {
+                var result = await users.UpdateAsync(user);
+                if (result.Succeeded) return RedirectToAction("Users");
+                ModelState.AddModelError("UserName", result.Errors.First().Description);
+            }
+            return View(user);
+        }
+
+        public ActionResult Delete_user(string id)
+        {
+            var user = db.Users.FirstOrDefault(x => x.Id == id);
+            return user == null ? NotFound() : View(user);
+        }
+
+        [HttpPost, ActionName("Delete"), ValidateAntiForgeryToken]
+        public ActionResult Delete_user_confirmed(string id)
+        {
+            db.UserMaps.Where(m => m.AppUserId == id).ExecuteDelete();
+            db.Users.Where(u => u.Id == id).ExecuteDelete();
+            return RedirectToAction("Users");
+        }
+
+        // ===== Đơn hàng =====
+        public ActionResult Orders() => View(db.Orders.AsNoTracking().Include(o => o.OrderDetails).ToList());
+
+        public ActionResult Create_order() => View();
+
+        [HttpPost, ValidateAntiForgeryToken]
         public ActionResult Create_order(Order order)
         {
-            if (User.Identity.IsAuthenticated)
-            {
-                var usercurrent = db.Users.FirstOrDefault(x => x.UserName == User.Identity.Name);
-                if (usercurrent != null && usercurrent.Role == "Admin")
-                {
-                    if (ModelState.IsValid)
-                    {
-                        db.Orders.Add(order);
-                        db.SaveChanges();
-                        return RedirectToAction("Orders", "Admin");
-                    }
-
-                }
-            }
-            return RedirectToAction("Index", "Home");
+            if (!ModelState.IsValid) return View(order);
+            db.Orders.Add(new Order { UserId = order.UserId, OrderDate = order.OrderDate, Status = order.Status });
+            db.SaveChanges();
+            return RedirectToAction("Orders");
         }
-
-        //Sửa
 
         public ActionResult Edit_order(int id)
         {
-            if (User.Identity.IsAuthenticated)
-            {
-                var usercurrent = db.Users.FirstOrDefault(x => x.UserName == User.Identity.Name);
-                if (usercurrent != null && usercurrent.Role == "Admin")
-                {
-                    var order = db.Orders.FirstOrDefault(x => x.Id == id);
-                    if (order != null)
-                    {
-                        return View(order);
-                    }
-                    return HttpNotFound();
-
-
-                }
-            }
-            return RedirectToAction("Index", "Home");
+            var order = db.Orders.Find(id);
+            return order == null ? NotFound() : View(order);
         }
 
-        [HttpPost]
-        [ValidateAntiForgeryToken]
+        [HttpPost, ValidateAntiForgeryToken]
         public ActionResult Edit_order(Order order)
         {
-            if (User.Identity.IsAuthenticated)
-            {
-                var usercurrent = db.Users.FirstOrDefault(x => x.UserName == User.Identity.Name);
-                if (usercurrent != null && usercurrent.Role == "Admin")
-                {
-                    if (ModelState.IsValid)
-                    {
-                        var existingorder = db.Orders.Find(order.Id);
-                        if (existingorder != null)
-                        {
-                            existingorder.UserId = order.UserId;
-                            existingorder.OrderDate = order.OrderDate;
-                            existingorder.Status = order.Status;
-
-                        }
-                        db.SaveChanges();
-                        return RedirectToAction("Orders", "Admin");
-                    }
-
-                }
-            }
-            return RedirectToAction("Index", "Home");
-
+            if (!ModelState.IsValid) return View(order);
+            var existing = db.Orders.Find(order.Id);
+            if (existing == null) return NotFound();
+            existing.UserId = order.UserId;
+            existing.OrderDate = order.OrderDate;
+            existing.Status = order.Status;
+            db.SaveChanges();
+            return RedirectToAction("Orders");
         }
 
-
-
-
-        //Xóa
         public ActionResult Delete_order(int id)
         {
-            if (User.Identity.IsAuthenticated)
-            {
-                var usercurrent = db.Users.FirstOrDefault(x => x.UserName == User.Identity.Name);
-                if (usercurrent != null && usercurrent.Role == "Admin")
-                {
-                    var order = db.Orders.FirstOrDefault(x => x.Id == id);
-                    if (order != null)
-                    {
-                        return View(order);
-                    }
-                    return HttpNotFound();
-
-
-                }
-            }
-            return RedirectToAction("Index", "Home");
+            var order = db.Orders.Find(id);
+            return order == null ? NotFound() : View(order);
         }
-        [HttpPost, ActionName("Delete_order")]
-        [ValidateAntiForgeryToken]
+
+        [HttpPost, ActionName("Delete_order"), ValidateAntiForgeryToken]
         public ActionResult Delete_order_confirned(int id)
         {
-            if (User.Identity.IsAuthenticated)
-            {
-                var usercurrent = db.Users.FirstOrDefault(x => x.UserName == User.Identity.Name);
-                if (usercurrent != null && usercurrent.Role == "Admin")
-                {
-                    var order = db.Orders.FirstOrDefault(x => x.Id == id);
-                    if (order != null)
-                    {
-                        db.Orders.Remove(order);
-                        db.SaveChanges();
-                        return RedirectToAction("Orders","Admin");
-                    }
-                    return HttpNotFound();
-
-
-                }
-            }
-            return RedirectToAction("Index", "Home");
+            db.Orders.Where(o => o.Id == id).ExecuteDelete(); // database tự xoá chi tiết đơn
+            return RedirectToAction("Orders");
         }
-
 
         public ActionResult ConfirmOrder(int id)
         {
-            var order = db.Orders.FirstOrDefault(x => x.Id == id);
-            if (order == null) { return HttpNotFound(); }
-
+            var order = db.Orders.Find(id);
+            if (order == null) return NotFound();
             order.Status = "1";
             db.SaveChanges();
             return RedirectToAction("Orders");
         }
-        // tính năng ko mở lên chạy
 
-        //public ActionResult SeedCsvUsers()
-        //{
-        //    var path = Server.MapPath("~/App_Data/Ratings.csv");
-        //    var seeder = new CsvUserSeedService();
-        //    seeder.SeedUsersFromCsv(path);
+        // ===== Phiếu nhập =====
+        public ActionResult PhieuNhaps() => View(db.PhieuNhaps.AsNoTracking().Include(p => p.NhaCungCap).ToList());
 
-        //    return Content("Tạo user và ánh xạ thành công!");
-        //}
+        public ActionResult ChiTietPhieuNhap(int id)
+        {
+            var phieu = db.PhieuNhaps.AsNoTracking().Include(p => p.NhaCungCap)
+                .Include(p => p.ChiTietPhieuNhaps).ThenInclude(c => c.Book).FirstOrDefault(p => p.Id == id);
+            return phieu == null ? NotFound() : View(phieu);
+        }
 
-        //===============================================Quản lý phiếu nhập và nhà cung cấp
-        // =========================== Thêm phiếu nhập
         public ActionResult CreatePhieuNhap()
         {
-            if (User.Identity.IsAuthenticated)
-            {
-                var user = db.Users.FirstOrDefault(x => x.UserName == User.Identity.Name);
-                if (user != null && user.Role == "Admin")
-                {
-                    var phieuNhap = new PhieuNhap
-                    {
-                        NgayNhap = DateTime.Now
-                    };
-                    ViewBag.NhaCungCapId = new SelectList(db.NhaCungCaps, "Id", "TenNhaCungCap");
-                    return View(phieuNhap);
-                }
-            }
-            return RedirectToAction("Index", "Home");
+            DanhSachNhaCungCap();
+            return View(new PhieuNhap { NgayNhap = DateTime.Now });
         }
 
-        [HttpPost]
-        [ValidateAntiForgeryToken]
+        [HttpPost, ValidateAntiForgeryToken]
         public ActionResult CreatePhieuNhap(PhieuNhap phieuNhap)
-        {
-            if (User.Identity.IsAuthenticated)
-            {
-                var user = db.Users.FirstOrDefault(x => x.UserName == User.Identity.Name);
-                if (user != null && user.Role == "Admin")
-                {
-                    if (ModelState.IsValid)
-                    {
-                        db.PhieuNhaps.Add(phieuNhap);
-                        db.SaveChanges();
-                        return RedirectToAction("AddChiTietPhieuNhap", new { phieuNhapId = phieuNhap.Id });
-                    }
-                    ViewBag.NhaCungCapId = new SelectList(db.NhaCungCaps, "Id", "TenNhaCungCap", phieuNhap.NhaCungCapId);
-                    return View(phieuNhap);
-                }
-            }
-            return RedirectToAction("Index", "Home");
-        }
-
-        // =========================== Sửa phiếu nhập
-        public ActionResult EditPhieuNhap(int id)
-        {
-            if (User.Identity.IsAuthenticated)
-            {
-                var user = db.Users.FirstOrDefault(x => x.UserName == User.Identity.Name);
-                if (user != null && user.Role == "Admin")
-                {
-                    var phieuNhap = db.PhieuNhaps.Find(id);
-                    if (phieuNhap == null) return HttpNotFound();
-                    ViewBag.NhaCungCapId = new SelectList(db.NhaCungCaps, "Id", "TenNhaCungCap", phieuNhap.NhaCungCapId);
-                    return View(phieuNhap);
-                }
-            }
-            return RedirectToAction("Index", "Home");
-        }
-
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public ActionResult EditPhieuNhap(PhieuNhap phieuNhap)
-        {
-            if (User.Identity.IsAuthenticated)
-            {
-                var user = db.Users.FirstOrDefault(x => x.UserName == User.Identity.Name);
-                if (user != null && user.Role == "Admin")
-                {
-                    if (ModelState.IsValid)
-                    {
-                        db.Entry(phieuNhap).State = EntityState.Modified;
-                        db.SaveChanges();
-                        return RedirectToAction("PhieuNhaps");
-                    }
-                    ViewBag.NhaCungCapId = new SelectList(db.NhaCungCaps, "Id", "TenNhaCungCap", phieuNhap.NhaCungCapId);
-                    return View(phieuNhap);
-                }
-            }
-            return RedirectToAction("Index", "Home");
-        }
-
-        // =========================== Xóa phiếu nhập
-        public ActionResult DeletePhieuNhap(int id)
-        {
-            if (User.Identity.IsAuthenticated)
-            {
-                var user = db.Users.FirstOrDefault(x => x.UserName == User.Identity.Name);
-                if (user != null && user.Role == "Admin")
-                {
-                    var phieuNhap = db.PhieuNhaps.Find(id);
-                    if (phieuNhap == null) return HttpNotFound();
-                    return View(phieuNhap);
-                }
-            }
-            return RedirectToAction("Index", "Home");
-        }
-
-        [HttpPost, ActionName("DeletePhieuNhap")]
-        [ValidateAntiForgeryToken]
-        public ActionResult DeletePhieuNhapConfirmed(int id)
-        {
-            if (User.Identity.IsAuthenticated)
-            {
-                var user = db.Users.FirstOrDefault(x => x.UserName == User.Identity.Name);
-                if (user != null && user.Role == "Admin")
-                {
-                    var phieuNhap = db.PhieuNhaps.Find(id);
-                    if (phieuNhap == null) return HttpNotFound();
-                    db.PhieuNhaps.Remove(phieuNhap);
-                    db.SaveChanges();
-                    return RedirectToAction("PhieuNhaps");
-                }
-            }
-            return RedirectToAction("Index", "Home");
-        }
-
-        // =========================== Thêm chi tiết ngay sau khi tạo phiếu nhập
-        public JsonResult SearchBooks(string term)
-        {
-            var matchedBooks = db.Books
-                .Where(b => b.Title.Contains(term))
-                .Select(b => new { b.Id, b.Title })
-                .Take(20)
-                .ToList();
-
-            return Json(matchedBooks, JsonRequestBehavior.AllowGet);
-        }
-
-        // GET
-        public ActionResult AddChiTietPhieuNhap(int phieuNhapId)
-        {
-            ViewBag.PhieuNhapId = phieuNhapId;
-            return View();
-        }
-
-        // POST
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public ActionResult AddChiTietPhieuNhap(ChiTietPhieuNhap ct)
         {
             if (ModelState.IsValid)
             {
-                db.ChiTietPhieuNhaps.Add(ct);
+                var phieu = new PhieuNhap { NgayNhap = phieuNhap.NgayNhap, NhaCungCapId = phieuNhap.NhaCungCapId };
+                db.PhieuNhaps.Add(phieu);
+                db.SaveChanges();
+                return RedirectToAction("AddChiTietPhieuNhap", new { phieuNhapId = phieu.Id });
+            }
+            DanhSachNhaCungCap(phieuNhap.NhaCungCapId);
+            return View(phieuNhap);
+        }
+
+        public ActionResult EditPhieuNhap(int id)
+        {
+            var phieu = db.PhieuNhaps.Find(id);
+            if (phieu == null) return NotFound();
+            DanhSachNhaCungCap(phieu.NhaCungCapId);
+            return View(phieu);
+        }
+
+        [HttpPost, ValidateAntiForgeryToken]
+        public ActionResult EditPhieuNhap(PhieuNhap phieuNhap)
+        {
+            if (ModelState.IsValid)
+            {
+                var phieu = db.PhieuNhaps.Find(phieuNhap.Id);
+                if (phieu == null) return NotFound();
+                phieu.NgayNhap = phieuNhap.NgayNhap;
+                phieu.NhaCungCapId = phieuNhap.NhaCungCapId;
+                db.SaveChanges();
+                return RedirectToAction("PhieuNhaps");
+            }
+            DanhSachNhaCungCap(phieuNhap.NhaCungCapId);
+            return View(phieuNhap);
+        }
+
+        public ActionResult DeletePhieuNhap(int id)
+        {
+            var phieu = db.PhieuNhaps.Include(p => p.NhaCungCap).FirstOrDefault(p => p.Id == id);
+            return phieu == null ? NotFound() : View(phieu);
+        }
+
+        [HttpPost, ActionName("DeletePhieuNhap"), ValidateAntiForgeryToken]
+        public ActionResult DeletePhieuNhapConfirmed(int id)
+        {
+            db.PhieuNhaps.Where(p => p.Id == id).ExecuteDelete();
+            return RedirectToAction("PhieuNhaps");
+        }
+
+        public ActionResult SearchBooks(string term) =>
+            Json(db.Books.Where(b => b.Title.Contains(term ?? "")).OrderBy(b => b.Id).Take(20).Select(b => new { b.Id, b.Title }).ToList());
+
+        public ActionResult AddChiTietPhieuNhap(int phieuNhapId)
+        {
+            ViewBag.PhieuNhapId = phieuNhapId;
+            return View(new ChiTietPhieuNhap { PhieuNhapId = phieuNhapId });
+        }
+
+        [HttpPost, ValidateAntiForgeryToken]
+        public ActionResult AddChiTietPhieuNhap(ChiTietPhieuNhap ct)
+        {
+            if (ModelState.IsValid && db.Books.Any(b => b.Id == ct.BookId) && db.PhieuNhaps.Any(p => p.Id == ct.PhieuNhapId))
+            {
+                db.ChiTietPhieuNhaps.Add(new ChiTietPhieuNhap
+                {
+                    PhieuNhapId = ct.PhieuNhapId, BookId = ct.BookId, SoLuong = ct.SoLuong, DonGiaNhap = ct.DonGiaNhap
+                });
                 db.SaveChanges();
                 TempData["SuccessMessage"] = "Đã thêm chi tiết cho phiếu nhập.";
                 return RedirectToAction("AddChiTietPhieuNhap", new { phieuNhapId = ct.PhieuNhapId });
             }
-
             ViewBag.PhieuNhapId = ct.PhieuNhapId;
             return View(ct);
         }
 
+        // ===== Nhà cung cấp =====
+        public ActionResult NhaCungCaps() => View(db.NhaCungCaps.AsNoTracking().ToList());
 
+        public ActionResult CreateNhaCungCap() => View();
 
-        // =========================== Danh sách nhà cung cấp
-        public ActionResult NhaCungCaps()
-        {
-            if (User.Identity.IsAuthenticated)
-            {
-                var user = db.Users.FirstOrDefault(x => x.UserName == User.Identity.Name);
-                if (user != null && user.Role == "Admin")
-                {
-                    var list = db.NhaCungCaps.ToList();
-                    return View(list);
-                }
-            }
-            return RedirectToAction("Index", "Home");
-        }
-
-        // =========================== Thêm nhà cung cấp
-        public ActionResult CreateNhaCungCap()
-        {
-            return View();
-        }
-
-        [HttpPost]
-        [ValidateAntiForgeryToken]
+        [HttpPost, ValidateAntiForgeryToken]
         public ActionResult CreateNhaCungCap(NhaCungCap ncc)
         {
-            if (ModelState.IsValid)
-            {
-                db.NhaCungCaps.Add(ncc);
-                db.SaveChanges();
-                return RedirectToAction("NhaCungCaps");
-            }
-            return View(ncc);
+            if (!ModelState.IsValid) return View(ncc);
+            db.NhaCungCaps.Add(new NhaCungCap { TenNhaCungCap = ncc.TenNhaCungCap, DiaChi = ncc.DiaChi, SoDienThoai = ncc.SoDienThoai });
+            db.SaveChanges();
+            return RedirectToAction("NhaCungCaps");
         }
 
-        // =========================== Sửa nhà cung cấp
         public ActionResult EditNhaCungCap(int id)
         {
             var ncc = db.NhaCungCaps.Find(id);
-            if (ncc == null) return HttpNotFound();
-            return View(ncc);
+            return ncc == null ? NotFound() : View(ncc);
         }
 
-        [HttpPost]
-        [ValidateAntiForgeryToken]
+        [HttpPost, ValidateAntiForgeryToken]
         public ActionResult EditNhaCungCap(NhaCungCap ncc)
         {
-            if (ModelState.IsValid)
-            {
-                db.Entry(ncc).State = EntityState.Modified;
-                db.SaveChanges();
-                return RedirectToAction("NhaCungCaps");
-            }
-            return View(ncc);
+            if (!ModelState.IsValid) return View(ncc);
+            var existing = db.NhaCungCaps.Find(ncc.Id);
+            if (existing == null) return NotFound();
+            existing.TenNhaCungCap = ncc.TenNhaCungCap;
+            existing.DiaChi = ncc.DiaChi;
+            existing.SoDienThoai = ncc.SoDienThoai;
+            db.SaveChanges();
+            return RedirectToAction("NhaCungCaps");
         }
 
-        // =========================== Xóa nhà cung cấp
         public ActionResult DeleteNhaCungCap(int id)
         {
             var ncc = db.NhaCungCaps.Find(id);
-            if (ncc == null) return HttpNotFound();
-            return View(ncc);
+            return ncc == null ? NotFound() : View(ncc);
         }
 
-        [HttpPost, ActionName("DeleteNhaCungCap")]
-        [ValidateAntiForgeryToken]
+        [HttpPost, ActionName("DeleteNhaCungCap"), ValidateAntiForgeryToken]
         public ActionResult DeleteNhaCungCapConfirmed(int id)
         {
-            var ncc = db.NhaCungCaps.Find(id);
-            if (ncc == null) return HttpNotFound();
-            db.NhaCungCaps.Remove(ncc);
-            db.SaveChanges();
+            db.NhaCungCaps.Where(n => n.Id == id).ExecuteDelete(); // như bản gốc: xoá luôn phiếu nhập của họ
             return RedirectToAction("NhaCungCaps");
+        }
+
+        // ===== Dùng chung =====
+        private void DanhSachTheLoai(int? chon = null) =>
+            ViewBag.CategoryId = new SelectList(db.Categories.AsNoTracking().ToList(), "Id", "Name", chon);
+
+        private void DanhSachNhaCungCap(int? chon = null) =>
+            ViewBag.NhaCungCapId = new SelectList(db.NhaCungCaps.AsNoTracking().ToList(), "Id", "TenNhaCungCap", chon);
+
+        private string ThuMucAnh => config["Uploads:Path"] ?? Path.Combine(env.WebRootPath, "uploads");
+
+        /// <summary>Lưu ảnh tải lên. Không chọn ảnh thì vẫn trả true và url = null.</summary>
+        private bool LuuAnh(IFormFile file, out string url)
+        {
+            url = null;
+            if (file == null || file.Length == 0) return true;
+            var ext = Path.GetExtension(file.FileName).ToLowerInvariant();
+            if (ext is not (".jpg" or ".jpeg" or ".png" or ".gif"))
+            {
+                ModelState.AddModelError("imageFile", "Vui lòng chọn file ảnh có định dạng .jpg, .jpeg, .png hoặc .gif.");
+                return false;
+            }
+            Directory.CreateDirectory(ThuMucAnh);
+            var name = Guid.NewGuid() + ext;
+            using (var stream = System.IO.File.Create(Path.Combine(ThuMucAnh, name))) file.CopyTo(stream);
+            url = "/uploads/" + name;
+            return true;
         }
     }
 }

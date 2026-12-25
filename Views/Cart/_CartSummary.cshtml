@@ -1,5 +1,5 @@
-﻿@{
-    var quantity = ViewBag.TotalItems ?? 0;
+@{
+    var quantity = Context.Session.GetCart().Sum(x => x.Quantity);
 }
 
 <a href="@Url.Action("Index", "Cart")" class="cart-link">

@@ -1,12 +1,12 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
+using System;
+
+
 
 namespace WebBanSach.Utils
 {
     public static class Apriori
     {
-        public static List<List<int>> FindFrequentItemsets(List<List<int>> transactions, double minSupport)
+        public static List<List<int>> FindFrequentItemsets(List<List<int>> transactions, double minSupport, int maxSize = int.MaxValue)
         {
             int totalTransactions = transactions.Count;
             var frequentItemsets = new List<List<int>>();
@@ -30,7 +30,9 @@ namespace WebBanSach.Utils
             // Bước 2: Tạo các tập hợp lớn hơn (k-itemsets)
             int k = 2;
             var currentItemsets = frequentItems;
-            while (currentItemsets.Any())
+            // maxSize = 2 là đủ để gợi ý: tập lớn hơn mà phổ biến thì mọi cặp trong đó cũng phổ biến.
+            // Không giới hạn thì vài đơn hàng nhiều sách giống nhau có thể làm server treo.
+            while (k <= maxSize && currentItemsets.Any())
             {
                 // Tạo các tập hợp k phần tử từ các tập hợp (k-1) phần tử
                 var candidateItemsets = GenerateCandidates(currentItemsets, k);

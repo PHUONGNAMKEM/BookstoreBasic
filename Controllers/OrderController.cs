@@ -1,108 +1,56 @@
-﻿using Microsoft.AspNet.Identity;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Web;
-using System.Web.Mvc;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using WebBanSach.Models;
 
 namespace WebBanSach.Controllers
 {
-    public class OrderController : Controller
+    [Authorize]
+    public class OrderController(ApplicationDbContext db, UserManager<ApplicationUser> users) : Controller
     {
-        private readonly ApplicationDbContext db = new ApplicationDbContext();
-        private const string CartSession = "Cart";
-
-        // Hiển thị form xác nhận
-        [Authorize]
         public ActionResult Checkout()
         {
-            var cart = Session[CartSession] as List<CartItem>;
-            if (cart == null || !cart.Any())
-                return RedirectToAction("Index", "Cart");
-
-            return View(cart);
+            var cart = HttpContext.Session.GetCart();
+            return cart.Count == 0 ? RedirectToAction("Index", "Cart") : View(cart);
         }
 
-        // Xử lý sau khi người dùng xác nhận
         [HttpPost]
         public ActionResult CheckoutConfirm()
         {
-            var cart = Session[CartSession] as List<CartItem>;
-            if (cart == null || !cart.Any())
-                return RedirectToAction("Index", "Cart");
-
-            var userASPId = User.Identity.GetUserId();
-            var userMap= db.UserMaps.FirstOrDefault(x => x.AppUserId == userASPId);
-
-
-            // Giả sử người dùng đã đăng nhập và có UserId = 2
-            int userId = int.Parse(userMap.CSVUserId); // Trong thực tế, lấy từ session hoặc Identity
-
-            var order = new Order
+            var cart = HttpContext.Session.GetCart();
+            if (cart.Count == 0) return RedirectToAction("Index", "Cart");
+            db.Orders.Add(new Order
             {
-                UserId = userId,
+                UserId = db.GetCustomerId(users.GetUserId(User)),
                 OrderDate = DateTime.Now,
                 Status = "0",
-                OrderDetails = new List<OrderDetail>()
-            };
-
-            foreach (var item in cart)
-            {
-                var detail = new OrderDetail
-                {
-                    BookId = item.BookId,
-                    Quantity = item.Quantity,
-                    UnitPrice = item.Price
-                };
-                order.OrderDetails.Add(detail);
-            }
-
-            db.Orders.Add(order);
+                OrderDetails = cart.Select(x => new OrderDetail { BookId = x.BookId, Quantity = x.Quantity, UnitPrice = x.Price }).ToList()
+            });
             db.SaveChanges();
-
-            // Xoá giỏ hàng sau khi đặt hàng
-            Session[CartSession] = null;
-
+            HttpContext.Session.SaveCart(null);
             return RedirectToAction("ThankYou");
         }
 
-        [Authorize]
-        public ActionResult ThankYou()
-        {
-            return View();
-        }
+        public ActionResult ThankYou() => View();
 
-        [Authorize]
         public ActionResult History()
         {
-            var userASPId = User.Identity.GetUserId();
-            var userMap = db.UserMaps.FirstOrDefault(x => x.AppUserId == userASPId);
-            var userCSVId= int.Parse(userMap.CSVUserId);
-            var list = db.Orders.Where(x => x.UserId == userCSVId);
-            return View(list);
+            var id = db.GetCustomerId(users.GetUserId(User));
+            return View(db.Orders.AsNoTracking().Where(x => x.UserId == id).ToList());
         }
 
         [HttpPost]
-        public JsonResult CancelOrder(int id)
+        public ActionResult CancelOrder(int id)
         {
-            var order = db.Orders.FirstOrDefault(x => x.Id == id);
-            if (order == null)
-            {
-                return Json(new { success = false, message = "Đơn hàng không tồn tại." });
-            }
-
-            if (order.Status == "1")
-            {
-                return Json(new { success = false, message = "Đơn hàng đã được xử lý, không thể hủy." });
-            }
-
+            var customer = db.GetCustomerId(users.GetUserId(User));
+            // Chỉ huỷ được đơn của chính mình
+            var order = db.Orders.FirstOrDefault(x => x.Id == id && x.UserId == customer);
+            if (order == null) return Json(new { success = false, message = "Đơn hàng không tồn tại." });
+            if (order.Status == "1") return Json(new { success = false, message = "Đơn hàng đã được xử lý, không thể hủy." });
             order.Status = "2";
             db.SaveChanges();
-
             return Json(new { success = true, message = "Đã hủy đơn hàng thành công." });
         }
-
-
     }
 }

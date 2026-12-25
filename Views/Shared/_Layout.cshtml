@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
@@ -6,10 +6,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" />
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.1/dist/css/bootstrap.min.css" rel="stylesheet" />
-    <link rel="stylesheet" href="~/Asset/css/normalize.css" />
-    <link rel="stylesheet" href="~/Asset/icomoon/icomoon.css" />
-    <link rel="stylesheet" href="~/Asset/css/vendor.css" />
-    <link rel="stylesheet" href="~/Asset/style.css" />
+    <link rel="stylesheet" href="/Asset/css/normalize.css" />
+    <link rel="stylesheet" href="/Asset/icomoon/icomoon.css" />
+    <link rel="stylesheet" href="/Asset/css/vendor.css" />
+    <link rel="stylesheet" href="/Asset/style.css" />
 
     <link href="//cdn.datatables.net/2.2.2/css/dataTables.dataTables.min.css" rel="stylesheet">
 
@@ -220,7 +220,7 @@
                     </div>
                     <div class="col-md-6">
                         <div class="right-element">
-                            @if (Request.IsAuthenticated)
+                            @if (User.Identity.IsAuthenticated)
                             {
                                 <a href="#" style="margin-right: 20px;">Hello, @User.Identity.Name</a>
                                 <a href="@Url.Action("Logout", "Account")" class="user-account for-buy">
@@ -229,7 +229,7 @@
                                 <a href="@Url.Action("History", "Order")" class="user-account for-buy">
                                     📦<span>History order</span>
                                 </a>
-                                @Html.Action("CartSummary", "Cart")
+                                @Html.Partial("~/Views/Cart/_CartSummary.cshtml")
                             }
                             else
                             {
@@ -239,7 +239,7 @@
                                 <a href="@Url.Action("Register", "Account")" class="user-account for-buy">
                                     <i class="icon icon-user"></i><span>Register</span>
                                 </a>
-                                @Html.Action("CartSummary", "Cart")
+                                @Html.Partial("~/Views/Cart/_CartSummary.cshtml")
                             }
 
                             <div class="action-menu">
@@ -265,7 +265,7 @@
                     <div class="row">
                         <div class="col-md-2">
                             <div class="main-logo">
-                                <a href="@Url.Action("Index", "Home")"><img src="~/Asset/images/main-logo.png" alt="logo"></a>
+                                <a href="@Url.Action("Index", "Home")"><img src="/Asset/images/main-logo.png" alt="logo"></a>
                             </div>
                         </div>
                         <div class="col-md-10">
@@ -415,7 +415,7 @@
                     <div class="col-md-4">
                         <div class="footer-item">
                             <div class="company-brand">
-                                <img src="~/Asset/images/main-logo.png" alt="logo" class="footer-logo">
+                                <img src="/Asset/images/main-logo.png" alt="logo" class="footer-logo">
                                 <p>
                                     BookSaw is your trusted destination to discover inspiring books, insightful stories, and timeless knowledge. We connect readers with books that matter—whether you're looking to grow, escape, or simply enjoy the magic of words.
                                 </p>
@@ -512,8 +512,8 @@
 
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.1/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="~/Asset/js/plugins.js"></script>
-    <script src="~/Asset/js/script.js"></script>
+    <script src="/Asset/js/plugins.js"></script>
+    <script src="/Asset/js/script.js"></script>
 
 
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.19.1/dist/sweetalert2.all.min.js"></script>

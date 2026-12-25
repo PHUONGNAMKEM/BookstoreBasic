@@ -1,0 +1,61 @@
+using System.ComponentModel.DataAnnotations;
+using System.Text.Json;
+
+namespace WebBanSach.Models
+{
+    public class CartItem
+    {
+        public int BookId { get; set; }
+        public string Title { get; set; }
+        public string ImageUrl { get; set; }
+        public decimal Price { get; set; }
+        public int Quantity { get; set; }
+    }
+
+    public class LoginViewModel
+    {
+        public string Username { get; set; }
+        [DataType(DataType.Password)] public string Password { get; set; }
+    }
+
+    public class RegisterViewModel
+    {
+        public string Username { get; set; }
+        public string Fullname { get; set; }
+        public string Email { get; set; }
+        [DataType(DataType.Password)] public string Password { get; set; }
+    }
+
+    public class HomeViewModel
+    {
+        public List<Book> FeaturedBooks { get; set; }
+        public List<Book> PopularBooks { get; set; }
+        public List<Book> SpecialOfferBooks { get; set; }
+        public List<Category> Categories { get; set; }
+        public List<Book> All_Books { get; set; }
+    }
+
+    public class BookDetailViewModel
+    {
+        public Book Book { get; set; }
+        public List<Book> RelatedBooks { get; set; }
+        public List<RatingRow> Ratings { get; set; }
+    }
+
+    public static class CartSession
+    {
+        private const string Key = "Cart";
+
+        public static List<CartItem> GetCart(this ISession session)
+        {
+            var json = session.GetString(Key);
+            return json == null ? new List<CartItem>() : JsonSerializer.Deserialize<List<CartItem>>(json);
+        }
+
+        public static void SaveCart(this ISession session, List<CartItem> cart)
+        {
+            if (cart == null || cart.Count == 0) session.Remove(Key);
+            else session.SetString(Key, JsonSerializer.Serialize(cart));
+        }
+    }
+}

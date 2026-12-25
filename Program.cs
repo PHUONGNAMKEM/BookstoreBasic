@@ -1,0 +1,75 @@
+using System.Globalization;
+using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.HttpOverrides;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.FileProviders;
+using WebBanSach.Models;
+
+// Số và ngày hiển thị giống nhau trên Windows lẫn Linux
+CultureInfo.DefaultThreadCurrentCulture = CultureInfo.DefaultThreadCurrentUICulture = new CultureInfo("en-US");
+
+var builder = WebApplication.CreateBuilder(args);
+builder.Services.AddControllersWithViews()
+    .AddJsonOptions(o => o.JsonSerializerOptions.PropertyNamingPolicy = null);
+builder.Services.AddDbContext<ApplicationDbContext>(o =>
+    o.UseSqlServer(builder.Configuration.GetConnectionString("Default")));
+builder.Services.AddIdentity<ApplicationUser, IdentityRole>(o =>
+{
+    o.Password.RequiredLength = 6;
+    o.Password.RequireDigit = true;
+    o.Password.RequireLowercase = o.Password.RequireUppercase = o.Password.RequireNonAlphanumeric = false;
+    o.Lockout.MaxFailedAccessAttempts = 10;
+}).AddEntityFrameworkStores<ApplicationDbContext>();
+builder.Services.ConfigureApplicationCookie(o =>
+{
+    o.Cookie.Name = "bookstore.auth";
+    o.LoginPath = "/Account/Login";
+    o.AccessDeniedPath = "/";
+});
+builder.Services.AddDistributedMemoryCache();
+builder.Services.AddSession(o =>
+{
+    o.IdleTimeout = TimeSpan.FromMinutes(30);
+    o.Cookie.Name = "bookstore.session";
+    o.Cookie.IsEssential = true;
+    o.Cookie.SameSite = SameSiteMode.Lax;
+});
+var keys = builder.Configuration["DataProtection:Path"];
+if (!string.IsNullOrEmpty(keys))
+    builder.Services.AddDataProtection().SetApplicationName("bookstore").PersistKeysToFileSystem(new DirectoryInfo(keys));
+
+var app = builder.Build();
+app.UseForwardedHeaders(new ForwardedHeadersOptions
+{
+    ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto
+});
+if (!app.Environment.IsDevelopment()) app.UseExceptionHandler("/loi");
+app.UseStaticFiles();
+// Trên server, ảnh tải lên nằm ngoài thư mục app để không mất khi deploy
+var uploads = app.Configuration["Uploads:Path"];
+if (!string.IsNullOrEmpty(uploads))
+    app.UseStaticFiles(new StaticFileOptions { FileProvider = new PhysicalFileProvider(uploads), RequestPath = "/uploads" });
+app.UseRouting();
+app.UseAuthentication();
+app.UseAuthorization();
+app.UseSession();
+
+app.MapGet("/health", async (ApplicationDbContext db) =>
+    await db.Database.CanConnectAsync() ? Results.Ok("ok") : Results.StatusCode(503));
+app.Map("/loi", () => Results.Content("Có lỗi xảy ra. Vui lòng quay lại sau.", "text/plain; charset=utf-8", statusCode: 500));
+app.MapControllerRoute("Default", "{controller=Home}/{action=Index}/{id?}");
+
+// Tạo tài khoản quản lý từ biến môi trường Admin__Username, Admin__Password (chỉ khi chưa có)
+string adminName = app.Configuration["Admin:Username"], adminPass = app.Configuration["Admin:Password"];
+if (!string.IsNullOrEmpty(adminName) && !string.IsNullOrEmpty(adminPass))
+{
+    using var scope = app.Services.CreateScope();
+    var users = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
+    if (await users.FindByNameAsync(adminName) == null)
+    {
+        var result = await users.CreateAsync(new ApplicationUser { UserName = adminName, FullName = "Quản lý", Role = "Admin" }, adminPass);
+        if (!result.Succeeded) throw new Exception("Không tạo được tài khoản quản lý: " + string.Join(" ", result.Errors.Select(e => e.Description)));
+    }
+}
+app.Run();

@@ -1,86 +1,41 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Web;
-using System.Web.Http;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using WebBanSach.Models;
-
 
 namespace WebBanSach.Controllers
 {
-    [RoutePrefix("api/book")]
-    public class BookApiController : ApiController
+    [ApiController, Route("api/book")]
+    public class BookApiController(ApplicationDbContext db) : ControllerBase
     {
-        private BookApiDbContext db = new BookApiDbContext();
+        private const int Size = 100; // mỗi lần trả tối đa 100 cuốn, dùng ?page= để lấy tiếp
 
-        [HttpGet]
-        [Route("all")]
-        public IHttpActionResult GetAllBooks()
+        [HttpGet("all")]
+        public IActionResult GetAllBooks(int page = 1) => Ok(Page(db.Books, page));
+
+        [HttpGet("{id:int}")]
+        public IActionResult GetBookById(int id)
         {
-            var books = db.Books.ToList();
-            return Ok(books);
+            var book = Page(db.Books.Where(b => b.Id == id), 1).FirstOrDefault();
+            return book == null ? NotFound() : Ok(book);
         }
 
-        // GET: Book
-        //[HttpGet]
-        //[Route("bestseller")]
-        //public IHttpActionResult GetBestsellerBooks()
-        //{
-        //    var books = db.Books.Where(b => b.IsBestSeller).Select(b => new { b.Id, b.Title, b.ImageUrl, b.Price }).ToList();
-        //    return Ok(books); // Web API tự chuyển sang JSON
-        //}
-
-        [HttpGet]
-        [Route("{id:int}")]
-        public IHttpActionResult GetBookById(int id)
+        [HttpGet("search")]
+        public IActionResult SearchBooks(string query, int page = 1)
         {
-            var book = db.Books.FirstOrDefault(b => b.Id == id);
-
-            if (book == null)
-            {
-                return NotFound();
-            }
-            return Ok(book);
+            if (string.IsNullOrWhiteSpace(query)) return BadRequest("Vui lòng nhập từ khóa tìm kiếm.");
+            return Ok(Page(db.Books.Where(b => b.Title.Contains(query) || b.Author.Contains(query)), page));
         }
 
-        [HttpGet]
-        [Route("search")]
-        public IHttpActionResult SearchBooks(string query)
+        [HttpGet("category/{categoryId:int}")]
+        public IActionResult GetBooksByCategory(int categoryId, int page = 1)
         {
-            if (string.IsNullOrWhiteSpace(query))
-            {
-                return BadRequest("Vui lòng nhập từ khóa tìm kiếm.");
-            }
-
-            var q = query.ToLower();
-
-            var results = db.Books.Where(b => b.Title.ToLower().Contains(query) || b.Author.ToLower().Contains(query)).Select(b => new
-            {
-                b.Id,
-                b.Title,
-                b.Author,
-                b.Price,
-                b.ImageUrl
-            }).ToList();
-
-            return Ok(results);
+            var books = Page(db.Books.Where(b => b.CategoryId == categoryId), page);
+            return books.Count == 0 ? NotFound() : Ok(books);
         }
 
-        [HttpGet]
-        [Route("category/{categoryId:int}")]
-        public IHttpActionResult GetBooksByCategory(int categoryId)
-        {
-            var books = db.Books.Where(b => b.CategoryId == categoryId).Select(b=> new
-            {
-                b.Id, b.Title, b.Author, b.Price, b.ImageUrl, b.CategoryId
-            }).ToList();
-
-            if (books.Count == 0)
-            {
-                return NotFound();
-            }
-
-            return Ok(books);
-        }
+        private static List<Book> Page(IQueryable<Book> books, int page) =>
+            books.AsNoTracking().OrderBy(b => b.Id).Skip((Math.Clamp(page, 1, 100_000) - 1) * Size).Take(Size).ToList();
     }
 }
