@@ -1,0 +1,403 @@
+﻿@model WebBanSach.Models.ChiTietPhieuNhap
+
+@{
+    ViewBag.Title = "Thêm chi tiết phiếu nhập";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    /* CSS cơ bản cho giao diện */
+
+
+    .form-actions .btn {
+        width: 120px;
+        height: 45px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+
+    .admin-container {
+        display: flex;
+        min-height: 100vh;
+    }
+
+    .admin-sidebar {
+        width: 250px;
+        background-color: #343a40;
+        color: #fff;
+        padding: 20px;
+        flex-shrink: 0;
+        transition: transform 0.3s ease;
+    }
+
+        .admin-sidebar h3 {
+            color: #ffc107;
+            margin-bottom: 20px;
+            font-size: 22px;
+        }
+
+        .admin-sidebar ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+            .admin-sidebar ul li {
+                margin: 15px 0;
+            }
+
+                .admin-sidebar ul li a {
+                    color: #fff;
+                    text-decoration: none;
+                    padding: 8px 12px;
+                    display: block;
+                    border-radius: 4px;
+                    transition: all 0.3s ease;
+                }
+
+                    .admin-sidebar ul li a:hover,
+                    .admin-sidebar ul li a.active {
+                        background-color: #495057;
+                        color: #ffc107;
+                    }
+
+    .admin-main-content {
+        flex: 1;
+        padding: 30px;
+        background-color: #f1f3f5;
+    }
+
+        .admin-main-content h2 {
+            margin-bottom: 30px;
+            color: #343a40;
+            font-size: 28px;
+        }
+
+    /* Thêm container cho bảng */
+    .table-container {
+        max-height: 500px; /* Chiều cao tối đa trước khi xuất hiện thanh cuộn */
+        overflow-y: auto; /* Thanh cuộn dọc */
+        overflow-x: auto; /* Thanh cuộn ngang nếu cần */
+        border-radius: 8px; /* Giữ bo góc cho đồng bộ */
+    }
+
+    .table {
+        width: 100%;
+        border-collapse: collapse;
+        background-color: #fff;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+    }
+
+        .table th {
+            background-color: #f3f2ec;
+            color: #000;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            position: sticky; /* Giữ header cố định khi cuộn */
+            top: 0; /* Đặt header ở trên cùng */
+            z-index: 1; /* Đảm bảo header nằm trên các dòng */
+        }
+
+        .table td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #eee;
+            color: #333;
+        }
+
+        .table tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+
+        .table tr:hover {
+            background-color: #f1f3f5;
+            transition: background-color 0.3s ease;
+        }
+
+        .table th:first-child,
+        .table td:first-child {
+            padding-left: 20px;
+        }
+
+    .price {
+        font-weight: 500;
+        color: #28a745;
+    }
+
+    /* Đảm bảo hình ảnh không vượt quá ô */
+    .table img {
+        max-width: 100px;
+        height: auto;
+        display: block;
+    }
+
+    /* Hamburger menu cho mobile */
+    .hamburger-menu {
+        display: none;
+        font-size: 24px;
+        color: #343a40;
+        cursor: pointer;
+        padding: 10px;
+        background-color: #f1f3f5;
+        border-bottom: 1px solid #dee2e6;
+    }
+
+    /* Overlay khi sidebar mở */
+    .sidebar-overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.5);
+        z-index: 999;
+    }
+
+        .sidebar-overlay.active {
+            display: block;
+        }
+
+    /* Responsive CSS */
+    @@media (max-width: 768px) {
+        .admin-container {
+            flex-direction: column;
+        }
+
+        .admin-sidebar {
+            width: 250px; /* Giảm chiều rộng để không chiếm hết màn hình */
+            transform: translateX(-100%);
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 100%;
+            z-index: 1000;
+            box-shadow: 2px 0 5px rgba(0, 0, 0, 0.2);
+        }
+
+            .admin-sidebar.active {
+                transform: translateX(0);
+            }
+
+        .admin-main-content {
+            padding: 15px;
+        }
+
+            .admin-main-content h2 {
+                font-size: 24px;
+                margin-bottom: 20px;
+            }
+
+        .table-container {
+            max-height: 400px; /* Giảm chiều cao trên mobile */
+        }
+
+        .table th,
+        .table td {
+            padding: 10px;
+            font-size: 13px;
+        }
+
+            .table th:first-child,
+            .table td:first-child {
+                padding-left: 15px;
+            }
+
+        .table img {
+            max-width: 80px; /* Giảm kích thước hình ảnh trên mobile */
+        }
+
+        .price {
+            font-size: 13px;
+        }
+
+        .hamburger-menu {
+            display: block;
+        }
+    }
+
+    @@media (max-width: 375px) {
+        .admin-main-content {
+            padding: 10px;
+        }
+
+            .admin-main-content h2 {
+                font-size: 20px;
+            }
+
+        .table-container {
+            max-height: 350px;
+        }
+
+        .table th,
+        .table td {
+            padding: 8px;
+            font-size: 12px;
+        }
+
+            .table th:first-child,
+            .table td:first-child {
+                padding-left: 10px;
+            }
+
+        .table img {
+            max-width: 60px;
+        }
+
+        .price {
+            font-size: 12px;
+        }
+    }
+
+    /* Phân trang css*/
+    /*    .pagination a:hover {
+        background-color: #ffc107 !important;
+        color: #fff !important;
+    }*/
+
+    /* Cột hình */
+    .table td:nth-child(2),
+    .table th:nth-child(2) {
+        width: 120px;
+    }
+
+    /* Cột mô tả */
+    .table td:nth-child(4),
+    .table th:nth-child(4) {
+        max-width: 250px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    /* Giới hạn tất cả các cột để tránh bảng vỡ */
+    .table td,
+    .table th {
+        max-width: 280px !important;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .top-content {
+        padding: 0;
+    }
+</style>
+
+<script>
+    // JavaScript để toggle sidebar trên mobile
+    document.addEventListener('DOMContentLoaded', function () {
+        const hamburgerMenu = document.querySelector('.hamburger-menu');
+        const sidebar = document.querySelector('.admin-sidebar');
+        const overlay = document.querySelector('.sidebar-overlay');
+
+        hamburgerMenu.addEventListener('click', function () {
+            sidebar.classList.toggle('active');
+            overlay.classList.toggle('active');
+        });
+
+        // Đóng sidebar khi click vào overlay
+        overlay.addEventListener('click', function () {
+            sidebar.classList.remove('active');
+            overlay.classList.remove('active');
+        });
+    });
+</script>
+
+<div class="hamburger-menu">
+    ☰
+</div>
+
+<div class="sidebar-overlay"></div>
+
+
+
+<div class="admin-container">
+    <div class="admin-sidebar">
+        <h3>Admin Panel</h3>
+        <ul>
+            <li><a href="@Url.Action("Index", "Admin")">Dashboard</a></li>
+            <li><a href="@Url.Action("Books", "Admin")">Quản lý sách</a></li>
+            <li><a href="@Url.Action("Users", "Admin")">Quản lý người dùng</a></li>
+            <li><a href="@Url.Action("Orders", "Admin")">Quản lý đơn hàng</a></li>
+            <li><a href="@Url.Action("PhieuNhaps", "Admin")">Quản lý nhập hàng</a></li>
+            <li><a href="@Url.Action("NhaCungCaps", "Admin")">Quản lý nhà cung cấp</a></li>
+        </ul>
+    </div>
+
+
+    <div class="card shadow p-4 bg-white rounded" style="max-width: 600px; margin: auto;">
+        <h2 class="mb-4 text-center text-dark">Add Purchase Order Details</h2>
+
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+        }
+        @using (Html.BeginForm("AddChiTietPhieuNhap", "Admin", FormMethod.Post))
+        {
+            @Html.AntiForgeryToken()
+            @Html.HiddenFor(m => m.PhieuNhapId)
+
+            <div class="mb-3">
+                @Html.Label("BookId", "Select Book", new { @class = "form-label" })
+                <select id="BookId" name="BookId" class="form-select"></select>
+            </div>
+
+            <div class="mb-3">
+                @Html.LabelFor(m => m.SoLuong, new { @class = "form-label" })
+                @Html.TextBoxFor(m => m.SoLuong, new { @class = "form-control", type = "number", min = "1" })
+            </div>
+
+            <div class="mb-3">
+                @Html.LabelFor(m => m.DonGiaNhap, new { @class = "form-label" })
+                @Html.TextBoxFor(m => m.DonGiaNhap, new { @class = "form-control", type = "number", step = "0.01" })
+            </div>
+
+            @*<div class="d-flex ">
+                <button type="submit" class="btn btn-primary">Add</button>
+                <a class="btn btn-secondary" href="@Url.Action("PhieuNhaps", "Admin")">Back</a>
+            </div>*@
+            <div class="form-actions d-flex justify-content-end gap-2">
+                <button type="submit" class="btn btn-primary w-25">Thêm</button>
+                <a href="@Url.Action("PhieuNhaps", "Admin")" class="btn btn-secondary w-25">Hủy</a>
+            </div>
+        }
+    </div>
+</div>
+@section Scripts {
+    <script>
+        var searchBooksUrl = '@Url.Action("SearchBooks", "Admin")';
+
+        $(document).ready(function () {
+            $('#BookId').select2({
+                placeholder: "Tìm kiếm sách...",
+                allowClear: true,
+                minimumInputLength: 2,
+                ajax: {
+                    url: searchBooksUrl,
+                    dataType: 'json',
+                    delay: 250,
+                    data: function (params) {
+                        return { term: params.term };
+                    },
+                    processResults: function (data) {
+                        return {
+                            results: $.map(data, function (item) {
+                                return {
+                                    id: item.Id,
+                                    text: item.Title
+                                };
+                            })
+                        };
+                    }
+                }
+            });
+        });
+    </script>
+}
+
+
+
+

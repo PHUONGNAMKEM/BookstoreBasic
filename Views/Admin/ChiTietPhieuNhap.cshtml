@@ -1,0 +1,213 @@
+﻿@model WebBanSach.Models.PhieuNhap
+
+@{
+    ViewBag.Title = "Chi Tiết Phiếu Nhập";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+
+
+<style>
+    .admin-container {
+        display: flex;
+        min-height: 100vh;
+    }
+
+    .admin-sidebar {
+        width: 250px;
+        background-color: #343a40;
+        color: #fff;
+        padding: 20px;
+        flex-shrink: 0;
+    }
+
+        .admin-sidebar h3 {
+            color: #ffc107;
+            margin-bottom: 20px;
+            font-size: 22px;
+        }
+
+        .admin-sidebar ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+            .admin-sidebar ul li {
+                margin: 15px 0;
+            }
+
+                .admin-sidebar ul li a {
+                    color: #fff;
+                    text-decoration: none;
+                    padding: 8px 12px;
+                    display: block;
+                    border-radius: 4px;
+                    transition: all 0.3s ease;
+                }
+
+                    .admin-sidebar ul li a:hover,
+                    .admin-sidebar ul li a.active {
+                        background-color: #495057;
+                        color: #ffc107;
+                    }
+
+    .admin-main-content {
+        flex: 1;
+        padding: 30px;
+        background-color: #f1f3f5;
+    }
+
+    .dashboard-cards {
+        display: flex;
+        gap: 30px;
+        flex-wrap: wrap;
+    }
+
+    .card {
+        flex: 1;
+        min-width: 220px;
+        background-color: #ffffff;
+        padding: 25px;
+        border-radius: 10px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        text-align: center;
+        transition: transform 0.3s ease;
+    }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card h4 {
+            margin-bottom: 10px;
+            font-size: 20px;
+            color: #343a40;
+        }
+
+        .card .value {
+            font-size: 28px;
+            font-weight: bold;
+            color: #007bff;
+        }
+
+    .admin-main-content h2 {
+        margin-bottom: 30px;
+    }
+
+    /* Thêm container cho bảng */
+    .table-container {
+        max-height: 500px; /* Chiều cao tối đa trước khi xuất hiện thanh cuộn */
+        overflow-y: auto; /* Thanh cuộn dọc */
+        overflow-x: hidden; /* Ẩn thanh cuộn ngang nếu không cần */
+        border-radius: 8px; /* Giữ bo góc cho đồng bộ */
+    }
+
+    .table {
+        width: 100%;
+        border-collapse: collapse;
+        background-color: #fff;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    }
+
+        .table th {
+            background-color: #f3f2ec;
+            color: #000;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            position: sticky; /* Giữ header cố định khi cuộn */
+            top: 0; /* Đặt header ở trên cùng */
+            z-index: 1; /* Đảm bảo header nằm trên các dòng */
+        }
+
+        .table td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #eee;
+            color: #333;
+        }
+
+        .table tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+
+        .table tr:hover {
+            background-color: #f1f3f5;
+            transition: background-color 0.3s ease;
+        }
+
+        .table th:first-child,
+        .table td:first-child {
+            padding-left: 20px;
+        }
+
+    .price {
+        font-weight: 500;
+        color: #28a745;
+    }
+
+    /* Đảm bảo hình ảnh không vượt quá ô */
+    .table img {
+        max-width: 100px;
+        height: auto;
+        display: block;
+    }
+</style>
+
+<div class="admin-container">
+    <!-- Sidebar -->
+    <div class="admin-sidebar">
+        <h3>Admin Panel</h3>
+        <ul>
+            <li><a href="@Url.Action("Index", "Admin")">Dashboard</a></li>
+            <li><a href="@Url.Action("Books", "Admin")">Quản lý sách</a></li>
+            <li><a href="@Url.Action("Users", "Admin")">Quản lý người dùng</a></li>
+            <li><a href="@Url.Action("Orders", "Admin")">Quản lý đơn hàng</a></li>
+            <li><a href="@Url.Action("PhieuNhaps", "Admin")">Quản lý nhập hàng</a></li>
+            <li><a href="@Url.Action("NhaCungCaps", "Admin")">Quản lý nhà cung cấp</a></li>
+        </ul>
+    </div>
+
+    <!-- Main content -->
+    <div class="admin-main-content">
+        <h2>Purchase Receipt Details - ID: @Model.Id</h2>
+        <p><strong>Date:</strong> @Model.NgayNhap.ToString("dd/MM/yyyy")</p>
+        <p><strong>Supplier:</strong> @Model.NhaCungCap.TenNhaCungCap</p>
+
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Book Title</th>
+                    <th>Quantity</th>
+                    <th>Import Price</th>
+                    <th>Total Price</th>
+                </tr>
+            </thead>
+            <tbody>
+                @{
+                    decimal total = 0;
+                    foreach (var detail in Model.ChiTietPhieuNhaps)
+                    {
+                        var thanhTien = detail.SoLuong * detail.DonGiaNhap;
+                        total += thanhTien;
+                        <tr>
+                            <td>@detail.Book.Title</td>
+                            <td>@detail.SoLuong</td>
+                            <td>@detail.DonGiaNhap.ToString("N0") ₫</td>
+                            <td>@thanhTien.ToString("N0") ₫</td>
+                        </tr>
+                    }
+                }
+                <tr class="total-row">
+                    <td colspan="3">Total</td>
+                    <td>@total.ToString("N0") ₫</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <br />
+        <a href="@Url.Action("PhieuNhaps", "Admin")" class="btn btn-secondary">Back</a>
+    </div>
+</div>
+
+

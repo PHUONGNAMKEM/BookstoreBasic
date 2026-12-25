@@ -1,0 +1,456 @@
+﻿<Project ToolsVersion="15.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="packages\EntityFramework.6.5.1\build\EntityFramework.props" Condition="Exists('packages\EntityFramework.6.5.1\build\EntityFramework.props')" />
+  <Import Project="packages\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.2.0.1\build\net46\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.props" Condition="Exists('packages\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.2.0.1\build\net46\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.props')" />
+  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProductVersion>
+    </ProductVersion>
+    <SchemaVersion>2.0</SchemaVersion>
+    <ProjectGuid>{EB100C4E-3043-45CF-8034-0155ACB5EDC2}</ProjectGuid>
+    <ProjectTypeGuids>{349c5851-65df-11da-9384-00065b846f21};{fae04ec0-301f-11d3-bf4b-00c04f79efbc}</ProjectTypeGuids>
+    <OutputType>Library</OutputType>
+    <AppDesignerFolder>Properties</AppDesignerFolder>
+    <RootNamespace>WebBanSach</RootNamespace>
+    <AssemblyName>WebBanSach</AssemblyName>
+    <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
+    <UseIISExpress>true</UseIISExpress>
+    <Use64BitIISExpress />
+    <IISExpressSSLPort />
+    <IISExpressAnonymousAuthentication />
+    <IISExpressWindowsAuthentication />
+    <IISExpressUseClassicPipelineMode />
+    <UseGlobalApplicationHostFile />
+    <NuGetPackageImportStamp>
+    </NuGetPackageImportStamp>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <OutputPath>bin\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <OutputPath>bin\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="CsvHelper, Version=33.0.0.0, Culture=neutral, PublicKeyToken=8c4959082be5c823, processorArchitecture=MSIL">
+      <HintPath>packages\CsvHelper.33.0.1\lib\net48\CsvHelper.dll</HintPath>
+    </Reference>
+    <Reference Include="EntityFramework, Version=6.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089, processorArchitecture=MSIL">
+      <HintPath>packages\EntityFramework.6.5.1\lib\net45\EntityFramework.dll</HintPath>
+    </Reference>
+    <Reference Include="EntityFramework.SqlServer, Version=6.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089, processorArchitecture=MSIL">
+      <HintPath>packages\EntityFramework.6.5.1\lib\net45\EntityFramework.SqlServer.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.AspNet.Identity.Core, Version=2.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>packages\Microsoft.AspNet.Identity.Core.2.2.4\lib\net45\Microsoft.AspNet.Identity.Core.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.AspNet.Identity.EntityFramework, Version=2.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>packages\Microsoft.AspNet.Identity.EntityFramework.2.2.4\lib\net45\Microsoft.AspNet.Identity.EntityFramework.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.AspNet.Identity.Owin, Version=2.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>packages\Microsoft.AspNet.Identity.Owin.2.2.4\lib\net45\Microsoft.AspNet.Identity.Owin.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Bcl.AsyncInterfaces, Version=8.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>packages\Microsoft.Bcl.AsyncInterfaces.8.0.0\lib\net462\Microsoft.Bcl.AsyncInterfaces.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Bcl.HashCode, Version=1.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>packages\Microsoft.Bcl.HashCode.1.1.1\lib\net461\Microsoft.Bcl.HashCode.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.CSharp" />
+    <Reference Include="Microsoft.Owin, Version=4.2.2.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>packages\Microsoft.Owin.4.2.2\lib\net45\Microsoft.Owin.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Owin.Host.SystemWeb, Version=4.2.2.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>packages\Microsoft.Owin.Host.SystemWeb.4.2.2\lib\net45\Microsoft.Owin.Host.SystemWeb.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Owin.Security, Version=4.2.2.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>packages\Microsoft.Owin.Security.4.2.2\lib\net45\Microsoft.Owin.Security.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Owin.Security.Cookies, Version=4.2.2.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>packages\Microsoft.Owin.Security.Cookies.4.2.2\lib\net45\Microsoft.Owin.Security.Cookies.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Owin.Security.OAuth, Version=3.0.1.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>packages\Microsoft.Owin.Security.OAuth.3.0.1\lib\net45\Microsoft.Owin.Security.OAuth.dll</HintPath>
+    </Reference>
+    <Reference Include="Owin, Version=1.0.0.0, Culture=neutral, PublicKeyToken=f0ebd12fd5e55cc5, processorArchitecture=MSIL">
+      <HintPath>packages\Owin.1.0\lib\net40\Owin.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Buffers, Version=4.0.2.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>packages\System.Buffers.4.4.0\lib\netstandard2.0\System.Buffers.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Memory, Version=4.0.1.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>packages\System.Memory.4.5.0\lib\netstandard2.0\System.Memory.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Net.Http" />
+    <Reference Include="System.Numerics" />
+    <Reference Include="System.Numerics.Vectors, Version=4.1.3.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>packages\System.Numerics.Vectors.4.4.0\lib\net46\System.Numerics.Vectors.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Runtime.CompilerServices.Unsafe, Version=4.0.4.1, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>packages\System.Runtime.CompilerServices.Unsafe.4.5.3\lib\net461\System.Runtime.CompilerServices.Unsafe.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Security" />
+    <Reference Include="System.Threading.Tasks.Extensions, Version=4.2.0.1, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>packages\System.Threading.Tasks.Extensions.4.5.4\lib\net461\System.Threading.Tasks.Extensions.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Web.DynamicData" />
+    <Reference Include="System.Web.Entity" />
+    <Reference Include="System.Web.ApplicationServices" />
+    <Reference Include="System.ComponentModel.DataAnnotations" />
+    <Reference Include="System" />
+    <Reference Include="System.Data" />
+    <Reference Include="System.Core" />
+    <Reference Include="System.Data.DataSetExtensions" />
+    <Reference Include="System.Web.Extensions" />
+    <Reference Include="System.Xml.Linq" />
+    <Reference Include="System.Drawing" />
+    <Reference Include="System.Web" />
+    <Reference Include="System.Xml" />
+    <Reference Include="System.Configuration" />
+    <Reference Include="System.Web.Services" />
+    <Reference Include="System.EnterpriseServices" />
+  </ItemGroup>
+  <ItemGroup>
+    <Reference Include="System.Web.Razor">
+      <HintPath>packages\Microsoft.AspNet.Razor.3.2.9\lib\net45\System.Web.Razor.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Web.Webpages">
+      <HintPath>packages\Microsoft.AspNet.Webpages.3.2.9\lib\net45\System.Web.Webpages.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Web.Webpages.Deployment">
+      <HintPath>packages\Microsoft.AspNet.Webpages.3.2.9\lib\net45\System.Web.Webpages.Deployment.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Web.Webpages.Razor">
+      <HintPath>packages\Microsoft.AspNet.Webpages.3.2.9\lib\net45\System.Web.Webpages.Razor.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Web.Helpers">
+      <HintPath>packages\Microsoft.AspNet.Webpages.3.2.9\lib\net45\System.Web.Helpers.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Web.Infrastructure">
+      <HintPath>packages\Microsoft.Web.Infrastructure.2.0.0\lib\net40\Microsoft.Web.Infrastructure.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Web.Mvc">
+      <HintPath>packages\Microsoft.AspNet.Mvc.5.2.9\lib\net45\System.Web.Mvc.dll</HintPath>
+    </Reference>
+    <Reference Include="Newtonsoft.Json">
+      <HintPath>packages\Newtonsoft.Json.13.0.3\lib\net45\Newtonsoft.Json.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Net.Http.Formatting">
+      <HintPath>packages\Microsoft.AspNet.WebApi.Client.5.2.9\lib\net45\System.Net.Http.Formatting.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Web.Http">
+      <HintPath>packages\Microsoft.AspNet.WebApi.Core.5.2.9\lib\net45\System.Web.Http.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Web.Http.WebHost">
+      <HintPath>packages\Microsoft.AspNet.WebApi.WebHost.5.2.9\lib\net45\System.Web.Http.WebHost.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.CodeDom.Providers.DotNetCompilerPlatform">
+      <HintPath>packages\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.2.0.1\lib\net45\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="Asset\css\ajax-loader.gif" />
+    <Content Include="Asset\css\normalize.css" />
+    <Content Include="Asset\css\vendor.css" />
+    <Content Include="Asset\icomoon\fonts\icomoon.svg" />
+    <Content Include="Asset\icomoon\icomoon.css" />
+    <Content Include="Asset\icomoon\Read Me.txt" />
+    <Content Include="Asset\images\app-store.jpg" />
+    <Content Include="Asset\images\chatboticon.png" />
+    <Content Include="Asset\images\chocolat\close.png" />
+    <Content Include="Asset\images\chocolat\fullscreen-black.png" />
+    <Content Include="Asset\images\chocolat\fullscreen.png" />
+    <Content Include="Asset\images\chocolat\left.png" />
+    <Content Include="Asset\images\chocolat\loader.gif" />
+    <Content Include="Asset\images\chocolat\right.png" />
+    <Content Include="Asset\images\client-image1.png" />
+    <Content Include="Asset\images\client-image2.png" />
+    <Content Include="Asset\images\client-image3.png" />
+    <Content Include="Asset\images\client-image4.png" />
+    <Content Include="Asset\images\client-image5.png" />
+    <Content Include="Asset\images\curly-divider.svg" />
+    <Content Include="Asset\images\default.png" />
+    <Content Include="Asset\images\DefaultBook.png" />
+    <Content Include="Asset\images\device.png" />
+    <Content Include="Asset\images\google-play.jpg" />
+    <Content Include="Asset\images\item.png" />
+    <Content Include="Asset\images\item1.png" />
+    <Content Include="Asset\images\item3.png" />
+    <Content Include="Asset\images\item4.png" />
+    <Content Include="Asset\images\item5.png" />
+    <Content Include="Asset\images\leaf.png" />
+    <Content Include="Asset\images\main-banner1.jpg" />
+    <Content Include="Asset\images\main-banner2.jpg" />
+    <Content Include="Asset\images\main-logo.png" />
+    <Content Include="Asset\images\ns-arrow-right.svg" />
+    <Content Include="Asset\images\pattern1.png" />
+    <Content Include="Asset\images\pattern2.png" />
+    <Content Include="Asset\images\post-img1.jpg" />
+    <Content Include="Asset\images\post-img2.jpg" />
+    <Content Include="Asset\images\post-img3.jpg" />
+    <Content Include="Asset\images\product-item1.jpg" />
+    <Content Include="Asset\images\product-item2.jpg" />
+    <Content Include="Asset\images\product-item3.jpg" />
+    <Content Include="Asset\images\product-item4.jpg" />
+    <Content Include="Asset\images\product-item5.jpg" />
+    <Content Include="Asset\images\product-item6.jpg" />
+    <Content Include="Asset\images\product-item7.jpg" />
+    <Content Include="Asset\images\product-item8.jpg" />
+    <Content Include="Asset\images\single-image.jpg" />
+    <Content Include="Asset\images\tab-item1.jpg" />
+    <Content Include="Asset\images\tab-item2.jpg" />
+    <Content Include="Asset\images\tab-item3.jpg" />
+    <Content Include="Asset\images\tab-item4.jpg" />
+    <Content Include="Asset\images\tab-item5.jpg" />
+    <Content Include="Asset\images\tab-item6.jpg" />
+    <Content Include="Asset\images\tab-item7.jpg" />
+    <Content Include="Asset\images\tab-item8.jpg" />
+    <Content Include="Asset\js\jquery-1.11.0.min.js" />
+    <Content Include="Asset\js\modernizr.js" />
+    <Content Include="Asset\js\plugins.js" />
+    <Content Include="Asset\js\script.js" />
+    <Content Include="Asset\js\slideNav.js" />
+    <Content Include="Asset\js\slideNav.min.js" />
+    <Content Include="Asset\style.css" />
+    <Content Include="Content\Site.css" />
+    <Content Include="Global.asax" />
+    <Content Include="Web.config" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="App_Start\IdentityConfig.cs" />
+    <Compile Include="App_Start\RouteConfig.cs" />
+    <Compile Include="App_Start\WebApiConfig.cs" />
+    <Compile Include="Controllers\AccountController.cs" />
+    <Compile Include="Controllers\AdminController.cs" />
+    <Compile Include="Controllers\BookApiController.cs" />
+    <Compile Include="Controllers\BookController.cs" />
+    <Compile Include="Controllers\CartController.cs" />
+    <Compile Include="Controllers\HomeController.cs" />
+    <Compile Include="Controllers\OrderController.cs" />
+    <Compile Include="Global.asax.cs">
+      <DependentUpon>Global.asax</DependentUpon>
+    </Compile>
+    <Compile Include="Migrations\202503210357583_InitialCreate.cs" />
+    <Compile Include="Migrations\202503210357583_InitialCreate.Designer.cs">
+      <DependentUpon>202503210357583_InitialCreate.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Migrations\202503220528362_MergeToIdentityContext.cs" />
+    <Compile Include="Migrations\202503220528362_MergeToIdentityContext.Designer.cs">
+      <DependentUpon>202503220528362_MergeToIdentityContext.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Migrations\202503220832544_AddRoleToUser.cs" />
+    <Compile Include="Migrations\202503220832544_AddRoleToUser.Designer.cs">
+      <DependentUpon>202503220832544_AddRoleToUser.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Migrations\202504051041304_InitialCreate1.cs" />
+    <Compile Include="Migrations\202504051041304_InitialCreate1.Designer.cs">
+      <DependentUpon>202504051041304_InitialCreate1.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Migrations\202504231030453_Add_UserMap_table.cs" />
+    <Compile Include="Migrations\202504231030453_Add_UserMap_table.Designer.cs">
+      <DependentUpon>202504231030453_Add_UserMap_table.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Migrations\202505130042031_RatingModel.cs" />
+    <Compile Include="Migrations\202505130042031_RatingModel.Designer.cs">
+      <DependentUpon>202505130042031_RatingModel.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Migrations\202505130047537_FixUserMapModel.cs" />
+    <Compile Include="Migrations\202505130047537_FixUserMapModel.Designer.cs">
+      <DependentUpon>202505130047537_FixUserMapModel.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Migrations\202505130059192_UserMapModel.cs" />
+    <Compile Include="Migrations\202505130059192_UserMapModel.Designer.cs">
+      <DependentUpon>202505130059192_UserMapModel.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Migrations\202505150606449_UserId.cs" />
+    <Compile Include="Migrations\202505150606449_UserId.Designer.cs">
+      <DependentUpon>202505150606449_UserId.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Migrations\202505150710065_khoangoaiusermap.cs" />
+    <Compile Include="Migrations\202505150710065_khoangoaiusermap.Designer.cs">
+      <DependentUpon>202505150710065_khoangoaiusermap.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Migrations\202505150842194_comment.cs" />
+    <Compile Include="Migrations\202505150842194_comment.Designer.cs">
+      <DependentUpon>202505150842194_comment.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Migrations\202506080651437_nhaphang.cs" />
+    <Compile Include="Migrations\202506080651437_nhaphang.Designer.cs">
+      <DependentUpon>202506080651437_nhaphang.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Migrations\Configuration.cs" />
+    <Compile Include="Models\ApplicationDbContext.cs" />
+    <Compile Include="Models\ApplicationUser.cs" />
+    <Compile Include="Models\Book.cs" />
+    <Compile Include="Models\BookApiDbContext.cs" />
+    <Compile Include="Models\BookDetailViewModel.cs" />
+    <Compile Include="Models\BookStoreDbContext.cs" />
+    <Compile Include="Models\CartItem.cs" />
+    <Compile Include="Models\Category.cs" />
+    <Compile Include="Models\ChiTietPhieuNhap.cs" />
+    <Compile Include="Models\HomeViewModel.cs" />
+    <Compile Include="Models\LoginViewModel.cs" />
+    <Compile Include="Models\NhaCungCap.cs" />
+    <Compile Include="Models\Order.cs" />
+    <Compile Include="Models\OrderDetail.cs" />
+    <Compile Include="Models\PhieuNhap.cs" />
+    <Compile Include="Models\RatingRow.cs" />
+    <Compile Include="Models\RegisterViewModel.cs" />
+    <Compile Include="Models\ShoppingCartItem.cs" />
+    <Compile Include="Models\UserMap.cs" />
+    <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="Repositories\BookRepository.cs" />
+    <Compile Include="Repositories\IBookRepository.cs" />
+    <Compile Include="Services\BookService.cs" />
+    <Compile Include="Services\CsvUserSeedService.cs" />
+    <Compile Include="Services\IBookService.cs" />
+    <Compile Include="Startup.cs" />
+    <Compile Include="Utils\Apriori.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="Views\web.config" />
+    <Content Include="Asset\icomoon\fonts\icomoon.eot" />
+    <Content Include="Asset\icomoon\fonts\icomoon.ttf" />
+    <Content Include="Asset\icomoon\fonts\icomoon.woff" />
+    <Content Include="Asset\icomoon\selection.json" />
+    <Content Include="App_Data\Ratings.csv" />
+    <None Include="packages.config" />
+    <Content Include="Views\_ViewStart.cshtml" />
+    <Content Include="Views\Shared\_Layout.cshtml" />
+    <Content Include="Views\Home\Index.cshtml" />
+    <Content Include="Views\Book\Index.cshtml" />
+    <Content Include="Views\Book\Detail.cshtml" />
+    <Content Include="Views\Cart\Index.cshtml" />
+    <Content Include="Views\Order\Checkout.cshtml" />
+    <Content Include="Views\Order\ThankYou.cshtml" />
+    <Content Include="Views\Shared\_BookItemPartial.cshtml" />
+    <Content Include="Views\Account\Register.cshtml" />
+    <Content Include="Views\Account\Login.cshtml" />
+    <Content Include="Views\Cart\_CartSummary.cshtml" />
+    <Content Include="Views\Admin\Index.cshtml" />
+    <Content Include="Views\Admin\Books.cshtml" />
+    <Content Include="Views\Admin\Users.cshtml" />
+    <Content Include="Views\Admin\Orders.cshtml" />
+    <Content Include="Views\Admin\Delete_user.cshtml" />
+    <Content Include="Views\Admin\Edit_user.cshtml" />
+    <Content Include="Views\Admin\Create_book.cshtml" />
+    <Content Include="Views\Admin\Edit_book.cshtml" />
+    <Content Include="Views\Admin\Delete_book.cshtml" />
+    <Content Include="Views\Admin\Create_user.cshtml" />
+    <Content Include="Views\Admin\Create_order.cshtml" />
+    <Content Include="Views\Admin\Edit_order.cshtml" />
+    <Content Include="Views\Admin\Delete_order.cshtml" />
+    <Content Include="Views\Order\History.cshtml" />
+    <Content Include="Views\Admin\CreatePhieuNhap.cshtml" />
+    <Content Include="Views\Admin\EditPhieuNhap.cshtml" />
+    <Content Include="Views\Admin\DeletePhieuNhap.cshtml" />
+    <Content Include="Views\Admin\DeletePhieuNhapConfirmed.cshtml" />
+    <Content Include="Views\Admin\PhieuNhaps.cshtml" />
+    <Content Include="Views\Admin\NhaCungCaps.cshtml" />
+    <Content Include="Views\Admin\CreateNhaCungCap.cshtml" />
+    <Content Include="Views\Admin\EditNhaCungCap.cshtml" />
+    <Content Include="Views\Admin\DeleteNhaCungCap.cshtml" />
+    <Content Include="Views\Admin\AddChiTietPhieuNhap.cshtml" />
+    <Content Include="Views\Admin\ChiTietPhieuNhap.cshtml" />
+    <None Include="Web.Debug.config">
+      <DependentUpon>Web.config</DependentUpon>
+    </None>
+    <None Include="Web.Release.config">
+      <DependentUpon>Web.config</DependentUpon>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <Folder Include="Views\BookApi\" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Migrations\202503210357583_InitialCreate.resx">
+      <DependentUpon>202503210357583_InitialCreate.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Migrations\202503220528362_MergeToIdentityContext.resx">
+      <DependentUpon>202503220528362_MergeToIdentityContext.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Migrations\202503220832544_AddRoleToUser.resx">
+      <DependentUpon>202503220832544_AddRoleToUser.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Migrations\202504051041304_InitialCreate1.resx">
+      <DependentUpon>202504051041304_InitialCreate1.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Migrations\202504231030453_Add_UserMap_table.resx">
+      <DependentUpon>202504231030453_Add_UserMap_table.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Migrations\202505130042031_RatingModel.resx">
+      <DependentUpon>202505130042031_RatingModel.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Migrations\202505130047537_FixUserMapModel.resx">
+      <DependentUpon>202505130047537_FixUserMapModel.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Migrations\202505130059192_UserMapModel.resx">
+      <DependentUpon>202505130059192_UserMapModel.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Migrations\202505150606449_UserId.resx">
+      <DependentUpon>202505150606449_UserId.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Migrations\202505150710065_khoangoaiusermap.resx">
+      <DependentUpon>202505150710065_khoangoaiusermap.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Migrations\202505150842194_comment.resx">
+      <DependentUpon>202505150842194_comment.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Migrations\202506080651437_nhaphang.resx">
+      <DependentUpon>202506080651437_nhaphang.cs</DependentUpon>
+    </EmbeddedResource>
+  </ItemGroup>
+  <PropertyGroup>
+    <VisualStudioVersion Condition="'$(VisualStudioVersion)' == ''">10.0</VisualStudioVersion>
+    <VSToolsPath Condition="'$(VSToolsPath)' == ''">$(MSBuildExtensionsPath32)\Microsoft\VisualStudio\v$(VisualStudioVersion)</VSToolsPath>
+  </PropertyGroup>
+  <Import Project="$(MSBuildBinPath)\Microsoft.CSharp.targets" />
+  <Import Project="$(VSToolsPath)\WebApplications\Microsoft.WebApplication.targets" Condition="'$(VSToolsPath)' != ''" />
+  <Import Project="$(MSBuildExtensionsPath32)\Microsoft\VisualStudio\v10.0\WebApplications\Microsoft.WebApplication.targets" Condition="false" />
+  <ProjectExtensions>
+    <VisualStudio>
+      <FlavorProperties GUID="{349c5851-65df-11da-9384-00065b846f21}">
+        <WebProjectProperties>
+          <UseIIS>True</UseIIS>
+          <AutoAssignPort>True</AutoAssignPort>
+          <DevelopmentServerPort>62416</DevelopmentServerPort>
+          <DevelopmentServerVPath>/</DevelopmentServerVPath>
+          <IISUrl>http://localhost:62416/</IISUrl>
+          <NTLMAuthentication>False</NTLMAuthentication>
+          <UseCustomServer>False</UseCustomServer>
+          <CustomServerUrl>
+          </CustomServerUrl>
+          <SaveServerSettingsInUserFile>False</SaveServerSettingsInUserFile>
+        </WebProjectProperties>
+      </FlavorProperties>
+    </VisualStudio>
+  </ProjectExtensions>
+  <Target Name="EnsureNuGetPackageBuildImports" BeforeTargets="PrepareForBuild">
+    <PropertyGroup>
+      <ErrorText>This project references NuGet package(s) that are missing on this computer. Use NuGet Package Restore to download them.  For more information, see http://go.microsoft.com/fwlink/?LinkID=322105. The missing file is {0}.</ErrorText>
+    </PropertyGroup>
+    <Error Condition="!Exists('packages\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.2.0.1\build\net46\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.props')" Text="$([System.String]::Format('$(ErrorText)', 'packages\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.2.0.1\build\net46\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.props'))" />
+    <Error Condition="!Exists('packages\EntityFramework.6.5.1\build\EntityFramework.props')" Text="$([System.String]::Format('$(ErrorText)', 'packages\EntityFramework.6.5.1\build\EntityFramework.props'))" />
+    <Error Condition="!Exists('packages\EntityFramework.6.5.1\build\EntityFramework.targets')" Text="$([System.String]::Format('$(ErrorText)', 'packages\EntityFramework.6.5.1\build\EntityFramework.targets'))" />
+  </Target>
+  <Import Project="packages\EntityFramework.6.5.1\build\EntityFramework.targets" Condition="Exists('packages\EntityFramework.6.5.1\build\EntityFramework.targets')" />
+  <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
+       Other similar extension points exist, see Microsoft.Common.targets.
+  <Target Name="BeforeBuild">
+  </Target>
+  <Target Name="AfterBuild">
+  </Target>
+  -->
+</Project>
