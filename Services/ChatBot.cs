@@ -71,7 +71,7 @@ namespace WebBanSach.Services
                     {
                         ["type"] = "function_result", ["name"] = (string)call["name"], ["call_id"] = (string)call["id"],
                         ["result"] = TextContent((string)call["name"] == "search_books"
-                            ? await SearchBooksAsync(call["arguments"] as JsonObject ?? [], ct)
+                            ? await SearchBooksAsync(call["arguments"] as JsonObject ?? [], message, ct)
                             : "{\"error\":\"unknown function\"}")
                     });
             }
@@ -145,7 +145,7 @@ namespace WebBanSach.Services
             }
         };
 
-        private async Task<string> SearchBooksAsync(JsonObject args, CancellationToken ct)
+        private async Task<string> SearchBooksAsync(JsonObject args, string message, CancellationToken ct)
         {
             var books = db.Books.AsNoTracking().Include(b => b.Category).AsQueryable();
             if (Text(args["category"]) is { Length: > 0 } category) books = books.Where(b => b.Category.Name == category);
@@ -172,7 +172,9 @@ namespace WebBanSach.Services
                 {
                     id = b.Id, title = b.Title, author = b.Author, price_vnd = (long)b.Price, category = b.Category?.Name, stock = b.Stock,
                     description = b.Description?.Length > 300 ? b.Description[..300] : b.Description
-                })
+                }),
+                // Đọc xong kết quả, AI hay quên ngôn ngữ của khách nên nhắc lại ngay tại đây
+                reply_language = "Write the whole reply in the same language as this customer message: " + (message.Length > 200 ? message[..200] : message)
             }, Plain);
         }
 
