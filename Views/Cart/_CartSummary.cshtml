@@ -2,6 +2,6 @@
     var quantity = Context.Session.GetCart().Sum(x => x.Quantity);
 }
 
-<a href="@Url.Action("Index", "Cart")" class="cart-link">
-    🛒 Cart (<span id="cart-quantity">@quantity</span>)
+<a href="@Url.Action("Index", "Cart")" class="cart-link" style="white-space: nowrap;">
+    🛒 @L["Cart"] (<span id="cart-quantity">@quantity</span>)
 </a>

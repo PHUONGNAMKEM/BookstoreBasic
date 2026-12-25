@@ -1,7 +1,7 @@
 @model WebBanSach.Models.PhieuNhap
 
 @{
-    ViewBag.Title = "Chi Tiết Phiếu Nhập";
+    ViewBag.Title = "Chi tiết phiếu nhập";
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
 
@@ -156,31 +156,21 @@
 
 <div class="admin-container">
     <!-- Sidebar -->
-    <div class="admin-sidebar">
-        <h3>Admin Panel</h3>
-        <ul>
-            <li><a href="@Url.Action("Index", "Admin")">Dashboard</a></li>
-            <li><a href="@Url.Action("Books", "Admin")">Quản lý sách</a></li>
-            <li><a href="@Url.Action("Users", "Admin")">Quản lý người dùng</a></li>
-            <li><a href="@Url.Action("Orders", "Admin")">Quản lý đơn hàng</a></li>
-            <li><a href="@Url.Action("PhieuNhaps", "Admin")">Quản lý nhập hàng</a></li>
-            <li><a href="@Url.Action("NhaCungCaps", "Admin")">Quản lý nhà cung cấp</a></li>
-        </ul>
-    </div>
+    @Html.Partial("_AdminSidebar")
 
     <!-- Main content -->
     <div class="admin-main-content">
-        <h2>Purchase Receipt Details - ID: @Model.Id</h2>
-        <p><strong>Date:</strong> @Model.NgayNhap.ToString("dd/MM/yyyy")</p>
-        <p><strong>Supplier:</strong> @Model.NhaCungCap.TenNhaCungCap</p>
+        <h2>@L["Chi tiết phiếu nhập"] #@Model.Id</h2>
+        <p><strong>@L["Date:"]</strong> @L.Date(Model.NgayNhap)</p>
+        <p><strong>@L["Supplier:"]</strong> @Model.NhaCungCap.TenNhaCungCap</p>
 
         <table class="table">
             <thead>
                 <tr>
-                    <th>Book Title</th>
-                    <th>Quantity</th>
-                    <th>Import Price</th>
-                    <th>Total Price</th>
+                    <th>@L["Book Title"]</th>
+                    <th>@L["Quantity"]</th>
+                    <th>@L["Import Price"]</th>
+                    <th>@L["Total Price"]</th>
                 </tr>
             </thead>
             <tbody>
@@ -193,19 +183,19 @@
                         <tr>
                             <td>@detail.Book.Title</td>
                             <td>@detail.SoLuong</td>
-                            <td>@detail.DonGiaNhap.ToString("N0") ₫</td>
-                            <td>@thanhTien.ToString("N0") ₫</td>
+                            <td>@L.Money(detail.DonGiaNhap)</td>
+                            <td>@L.Money(thanhTien)</td>
                         </tr>
                     }
                 }
                 <tr class="total-row">
-                    <td colspan="3">Total</td>
-                    <td>@total.ToString("N0") ₫</td>
+                    <td colspan="3">@L["Total"]</td>
+                    <td>@L.Money(total)</td>
                 </tr>
             </tbody>
         </table>
 
         <br />
-        <a href="@Url.Action("PhieuNhaps", "Admin")" class="btn btn-secondary">Back</a>
+        <a href="@Url.Action("PhieuNhaps", "Admin")" class="btn btn-secondary">@L["Back"]</a>
     </div>
 </div>

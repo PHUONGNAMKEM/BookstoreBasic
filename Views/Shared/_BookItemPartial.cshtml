@@ -14,9 +14,9 @@
         <figcaption class="text-center mt-auto">
             <h3 class="text-truncate" title="@Model.Title">@Model.Title</h3>
             <span class="text-muted">@Model.Author</span>
-            <div class="item-price">@String.Format("{0:N1}₫", Model.Price)</div>
+            <div class="item-price">@L.Money(Model.Price)</div>
             <a href="#" class="add-to-cart btn btn-primary mt-2 add-to-cart-btn" data-id="@Model.Id">
-                Add to Cart
+                @L["Add to Cart"]
             </a>
         </figcaption>
     </div>

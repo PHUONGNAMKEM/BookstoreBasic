@@ -1,7 +1,7 @@
 @model WebBanSach.Models.Order
 
 @{
-    ViewBag.Title = "Xóa người dùng";
+    ViewBag.Title = "Xóa đơn hàng";
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
 
@@ -307,58 +307,40 @@
 <div class="sidebar-overlay"></div>
 
 <div class="admin-container">
-    <div class="admin-sidebar">
-        <h3>Admin Panel</h3>
-        <ul>
-            <li><a href="@Url.Action("Index", "Admin")">Dashboard</a></li>
-            <li><a href="@Url.Action("Books", "Admin")">Quản lý sách</a></li>
-            <li><a href="@Url.Action("Users", "Admin")">Quản lý người dùng</a></li>
-            <li><a href="@Url.Action("Orders", "Admin")">Quản lý đơn hàng</a></li>
-        </ul>
-    </div>
+    @Html.Partial("_AdminSidebar")
 
     <div class="admin-main-content">
-        <h2>Thông tin người dùng</h2>
+        <h2>@L["Xóa đơn hàng"]</h2>
 
         <div class="create-book-form">
             <form action="@Url.Action("Delete_order", "Admin")" method="post">
                 @Html.AntiForgeryToken()
-                @*@Html.HiddenFor(model => model.Id)*@
-                <input type="hidden" name="id" value="@Model.Id" />
-                <h2 style="text-align:center">Xác nhận xóa đơn hàng này?</h2>
+                                <input type="hidden" name="id" value="@Model.Id" />
+                <h2 style="text-align:center">@L["Xác nhận xóa đơn hàng này?"]</h2>
 
-                @*<h2 style="text-align:center">Xác nhận xóa sách này?</h2>
-                    @if (TempData["SuccessMessage"] != null)
-                    {
-                        <div class="alert alert-success">@TempData["SuccessMessage"]</div>
-                    }
-                    @if (TempData["ErrorMessage"] != null)
-                    {
-                        <div class="alert alert-danger">@TempData["ErrorMessage"]</div>
-                    }*@
-                <div class="form-group">
-                    <label for="UserId">UserId</label>
+                                <div class="form-group">
+                    <label for="UserId">@L["UserId"]</label>
                     @Html.TextBoxFor(model => model.UserId, new { @class = "form-control" })
 
                 </div>
 
                 <div class="form-group">
-                    <label for="OrderDate">OrderDate</label>
+                    <label for="OrderDate">@L["OrderDate"]</label>
                     @Html.TextBoxFor(model => model.OrderDate, new { @class = "form-control" })
 
                 </div>
 
                 <div class="form-group">
-                    <label for="Status">Status</label>
-                    @Html.TextBoxFor(model => model.Status, new { @class = "form-control" })
+                    <label for="Status">@L["Status"]</label>
+                    <input type="text" class="form-control" value="@L[Model.Status == "0" ? "Đang xử lý" : Model.Status == "1" ? "Đã xử lý" : "Đã hủy"]" readonly />
 
                 </div>
 
 
 
                 <div class="form-actions">
-                    <button type="submit" class="btn btn-primary">Xóa</button>
-                    <a href="@Url.Action("Orders", "Admin")" class="btn btn-secondary">Hủy</a>
+                    <button type="submit" class="btn btn-primary">@L["Xóa"]</button>
+                    <a href="@Url.Action("Orders", "Admin")" class="btn btn-secondary">@L["Hủy"]</a>
                 </div>
             </form>
         </div>

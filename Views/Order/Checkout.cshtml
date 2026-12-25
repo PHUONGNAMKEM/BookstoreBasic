@@ -57,22 +57,22 @@
 </style>
 
 <div class="container py-4">
-    <h2>Checkout</h2>
+    <h2>@L["Checkout"]</h2>
 
     @if (!Model.Any())
     {
-        <p class="empty-cart">Your cart is empty.</p>
+        <p class="empty-cart">@L["Your cart is empty."]</p>
     }
     else
     {
         <table class="table cart-table">
             <thead>
                 <tr>
-                    <th>Image</th>
-                    <th>Book</th>
-                    <th>Price</th>
-                    <th>Qty</th>
-                    <th>Total</th>
+                    <th>@L["Image"]</th>
+                    <th>@L["Book"]</th>
+                    <th>@L["Price"]</th>
+                    <th>@L["Qty"]</th>
+                    <th>@L["Total"]</th>
                 </tr>
             </thead>
             <tbody>
@@ -80,24 +80,24 @@
                 {
                     <tr>
                         <td>
-                            <img src="@item.ImageUrl" alt="Book Image" class="cart-image" />
+                            <img src="@item.ImageUrl" alt="@item.Title" onerror="this.onerror=null;this.src='/Asset/images/DefaultBook.png';" class="cart-image" />
                         </td>
                         <td>@item.Title</td>
-                        <td>@String.Format("{0:N0}₫", item.Price)</td>
+                        <td>@L.Money(item.Price)</td>
                         <td>@item.Quantity</td>
-                        <td>@String.Format("{0:N0}₫", item.Price * item.Quantity)</td>
+                        <td>@L.Money(item.Price * item.Quantity)</td>
                     </tr>
                 }
             </tbody>
         </table>
 
         <div class="cart-summary">
-            Total: @String.Format("{0:N0}₫", Model.Sum(x => x.Price * x.Quantity))
+            @L["Total"]: @L.Money(Model.Sum(x => x.Price * x.Quantity))
         </div>
 
         using (Html.BeginForm("CheckoutConfirm", "Order", FormMethod.Post))
         {
-            <button type="submit" class="btn btn-success btn-confirm">Confirm Order</button>
+            <button type="submit" class="btn btn-success btn-confirm">@L["Confirm Order"]</button>
         }
     }
 </div>

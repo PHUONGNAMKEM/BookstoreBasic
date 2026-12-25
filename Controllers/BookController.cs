@@ -10,13 +10,20 @@ namespace WebBanSach.Controllers
 {
     public class BookController(ApplicationDbContext db, UserManager<ApplicationUser> users) : Controller
     {
-        public ActionResult Index(int page = 1)
+        /// <summary>Danh sách sách. Có query thì tìm theo tên sách hoặc tác giả.</summary>
+        public ActionResult Index(string query, int page = 1)
         {
             const int size = 40; // bản gốc in cả bảng sách ra một trang
             page = Math.Clamp(page, 1, 100_000);
+            query = string.IsNullOrWhiteSpace(query) ? null : query.Trim();
+            var books = db.Books.AsNoTracking();
+            if (query != null) books = books.Where(b => b.Title.Contains(query) || b.Author.Contains(query));
+            // Lấy dư một cuốn để biết còn trang sau hay không
+            var list = books.OrderBy(b => b.Id).Skip((page - 1) * size).Take(size + 1).ToList();
+            ViewBag.Query = query;
             ViewBag.Page = page;
-            ViewBag.HasNext = db.Books.Count() > page * size;
-            return View(db.Books.AsNoTracking().OrderBy(b => b.Id).Skip((page - 1) * size).Take(size).ToList());
+            ViewBag.HasNext = list.Count > size;
+            return View(list.Take(size).ToList());
         }
 
         public ActionResult Detail(int id)
@@ -36,7 +43,6 @@ namespace WebBanSach.Controllers
             var raters = ratings.Select(r => r.UserID).Distinct().ToList();
             var maps = db.UserMaps.AsNoTracking().Include(u => u.User).Where(u => raters.Contains(u.CSVUserId)).ToList();
 
-            ViewBag.userId = users.GetUserId(User);
             ViewBag.usermap = maps;
             // Tài khoản đã bị xoá thì ẩn đánh giá
             ViewBag.ratinglist = ratings.Where(r => maps.Any(m => m.CSVUserId == r.UserID && m.User != null)).ToList();

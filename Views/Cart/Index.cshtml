@@ -75,8 +75,8 @@
     {
         <center style="margin-top:40px">
             <img src="https://cdn0.fahasa.com/skin//frontend/ma_vanese/fahasa/images/checkout_cart/ico_emptycart.svg">
-            <p class="empty-cart">Your cart is empty.</p>
-            <a href="@Url.Action("Index", "Home")" class="btn btn-accent">Mua sắm ngay</a>
+            <p class="empty-cart">@L["Your cart is empty."]</p>
+            <a href="@Url.Action("Index", "Home")" class="btn btn-accent">@L["Mua sắm ngay"]</a>
 
         </center>
        
@@ -86,11 +86,11 @@
         <table class="table cart-table">
             <thead>
                 <tr>
-                    <th>Image</th>
-                    <th>Book</th>
-                    <th>Price</th>
-                    <th>Quantity</th>
-                    <th>Total</th>
+                    <th>@L["Image"]</th>
+                    <th>@L["Book"]</th>
+                    <th>@L["Price"]</th>
+                    <th>@L["Quantity"]</th>
+                    <th>@L["Total"]</th>
                     <th></th>
                 </tr>
             </thead>
@@ -99,12 +99,12 @@
                 {
                     <tr>
                         <td>
-                            <a href="@Url.Action("Detail", "Book", new {id=item.BookId})"><img src="@item.ImageUrl" alt="Book Image" class="cart-image" /></a>
+                            <a href="@Url.Action("Detail", "Book", new {id=item.BookId})"><img src="@item.ImageUrl" alt="@item.Title" onerror="this.onerror=null;this.src='/Asset/images/DefaultBook.png';" class="cart-image" /></a>
                         </td>
                         <td>@item.Title</td>
-                        <td>@String.Format("{0:N3}₫", item.Price)</td>
+                        <td>@L.Money(item.Price)</td>
                         <td>@item.Quantity</td>
-                        <td>@String.Format("{0:N3}₫", item.Price * item.Quantity)</td>
+                        <td>@L.Money(item.Price * item.Quantity)</td>
                         <td>
                             <a href="@Url.Action("Remove", "Cart", new { id = item.BookId })" class="btn-remove">
                                 <i class="fas fa-trash-alt"></i>
@@ -116,8 +116,8 @@
         </table>
 
         <div class="cart-summary">
-            Total: @String.Format("{0:N3}₫", Model.Sum(x => x.Price * x.Quantity))
+            @L["Total"]: @L.Money(Model.Sum(x => x.Price * x.Quantity))
         </div>
-        <a href="@Url.Action("Checkout", "Order")" class="btn btn-primary btn-checkout">Proceed to Checkout</a>
+        <a href="@Url.Action("Checkout", "Order")" class="btn btn-primary btn-checkout">@L["Proceed to Checkout"]</a>
     }
 </div>

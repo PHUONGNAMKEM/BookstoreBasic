@@ -2,7 +2,8 @@
 @model WebBanSach.Models.HomeViewModel
 
 @{
-    ViewBag.Title = "Index";
+    ViewBag.Title = "Home";
+    var best = Model.PopularBooks.FirstOrDefault();
 }
 
 <style>
@@ -61,7 +62,7 @@
     }
 
         .scroll-tabs li a {
-            font-family: 'Georgia', serif; /* font cổ điển */
+            font-family: var(--heading-font); /* font cổ điển */
             font-size: 20px;
             font-weight: bold;
             color: #5a4d36;
@@ -96,27 +97,32 @@
         text-align: center;
         margin: 0;
         margin-top: 30px;
-        font-size: 75px;
+        padding: 0 12px;
+        font-size: clamp(34px, 7.5vw, 75px);
+    }
+
+    @@media (max-width: 767px) {
+        .scroll-tabs { flex-wrap: wrap; gap: 10px 24px; padding: 20px 12px; }
     }
 </style>
 
-<h1 class="">Choose Your Best Books</h1>
+<h1 class="">@L["Choose Your Best Books"]</h1>
 
 
 <ul class="scroll-tabs">
-    <li><a href="#featured-books">Featured</a></li>
-    <li><a href="#popular-books">BestSeller</a></li>
-    <li><a href="#special-offer">Special Offers</a></li>
-    <li><a href="#categories-books">Categories</a></li>
-    <li><a href="#best-selling">Best Selling</a></li>
-    <li><a href="#latest-blog">Blog</a></li>
+    <li><a href="#featured-books">@L["Featured"]</a></li>
+    <li><a href="#popular-books">@L["BestSeller"]</a></li>
+    <li><a href="#special-offer">@L["Special Offers"]</a></li>
+    <li><a href="#categories-books">@L["Categories"]</a></li>
+    <li><a href="#best-selling">@L["Best Selling"]</a></li>
+    <li><a href="#latest-blog">@L["Blog"]</a></li>
 </ul>
 
 <section id="featured-books" class="py-5 my-5">
     <div class="container">
         <div class="section-header align-center">
-            <div class="title"><span>Mỗi Ngày Tôi Chọn Một Niềm Vui</span></div>
-            <h2 class="section-title">Featured Books</h2>
+            <div class="title"><span>@L["Mỗi Ngày Tôi Chọn Một Niềm Vui"]</span></div>
+            <h2 class="section-title">@L["Featured Books"]</h2>
         </div>
         <div class="row">
             @foreach (var book in Model.FeaturedBooks)
@@ -130,8 +136,8 @@
 <section id="popular-books" class="bookshelf py-5 my-5">
     <div class="container">
         <div class="section-header align-center">
-            <div class="title"><span>Top Sellers</span></div>
-            <h2 class="section-title">BestSeller Books</h2>
+            <div class="title"><span>@L["Top Sellers"]</span></div>
+            <h2 class="section-title">@L["BestSeller Books"]</h2>
         </div>
         <div class="row">
             @foreach (var book in Model.PopularBooks)
@@ -144,8 +150,8 @@
 
 <section id="special-offer" class="bookshelf pb-5 mb-5">
     <div class="section-header align-center">
-        <div class="title"><span>Limited Deals</span></div>
-        <h2 class="section-title">Books with Offer</h2>
+        <div class="title"><span>@L["Limited Deals"]</span></div>
+        <h2 class="section-title">@L["Books with Offer"]</h2>
     </div>
     <div class="container">
         <div class="row">
@@ -160,15 +166,15 @@
 <section id="categories-books" class="bookshelf py-5 my-5">
     <div class="container">
         <div class="section-header align-center">
-            <div class="title"><span>Mỗi Ngày Tôi Chọn Một Niềm Vui</span></div>
-            <h2 class="section-title">Categories Books</h2>
+            <div class="title"><span>@L["Mỗi Ngày Tôi Chọn Một Niềm Vui"]</span></div>
+            <h2 class="section-title">@L["Categories Books"]</h2>
         </div>
 
         <ul class="tabs">
-            <li data-tab-target="#all-genre" class="active tab">All Genre</li>
+            <li data-tab-target="#all-genre" class="active tab">@L["All Genre"]</li>
             @foreach (var category in Model.Categories)
             {
-                <li data-tab-target="#category-@category.Id" class="tab">@category.Name</li>
+                <li data-tab-target="#category-@category.Id" class="tab">@L[category.Name]</li>
             }
         </ul>
 
@@ -201,6 +207,8 @@
 
 
 
+@if (best != null)
+{
 <section id="best-selling" class="leaf-pattern-overlay">
     <div class="corner-pattern-overlay"></div>
     <div class="container">
@@ -212,24 +220,22 @@
 
                     <div class="col-md-6">
                         <figure class="products-thumb">
-                            <img src="/Asset/images/single-image.jpg" alt="book" class="single-image">
+                            <img src="@best.ImageUrl" alt="@best.Title" class="single-image">
                         </figure>
                     </div>
 
                     <div class="col-md-6">
                         <div class="product-entry">
-                            <h2 class="section-title divider">Best Selling Book</h2>
+                            <h2 class="section-title divider">@L["Best Selling Book"]</h2>
 
                             <div class="products-content">
-                                <div class="author-name">By Timbur Hood</div>
-                                <h3 class="item-title">Birds gonna be happy</h3>
-                                <p>
-                                    An inspiring story about overcoming challenges and discovering joy in life’s simplest moments.
-                                </p>
-                                <div class="item-price">45.00₫</div>
+                                <div class="author-name">@best.Author</div>
+                                <h3 class="item-title">@best.Title</h3>
+                                <p>@L[best.Description]</p>
+                                <div class="item-price">@L.Money(best.Price)</div>
                                 <div class="btn-wrap">
-                                    <a href="#" class="btn-accent-arrow">
-                                        shop it now <i class="icon icon-ns-arrow-right"></i>
+                                    <a href="@Url.Action("Detail", "Book", new { id = best.Id })" class="btn-accent-arrow">
+                                        @L["shop it now"] <i class="icon icon-ns-arrow-right"></i>
                                     </a>
                                 </div>
                             </div>
@@ -245,14 +251,14 @@
         </div>
     </div>
 </section>
+}
 
 <section id="quotation" class="align-center pb-5 mb-5">
     <div class="inner-content">
-        <h2 class="section-title divider">Quote of the day</h2>
+        <h2 class="section-title divider">@L["Quote of the day"]</h2>
         <blockquote data-aos="fade-up">
             <q>
-                “The more that you read, the more things you will know. The more that you learn, the more places
-                you’ll go.”
+                @L["“The more that you read, the more things you will know. The more that you learn, the more places you’ll go.”"]
             </q>
             <div class="author-name">Dr. Seuss</div>
         </blockquote>
@@ -269,7 +275,7 @@
                     <div class="col-md-6">
 
                         <div class="title-element">
-                            <h2 class="section-title divider">Subscribe to our newsletter</h2>
+                            <h2 class="section-title divider">@L["Subscribe to our newsletter"]</h2>
                         </div>
 
                     </div>
@@ -277,12 +283,13 @@
 
                         <div class="subscribe-content" data-aos="fade-up">
                             <p>
-                                Be the first to receive updates on new arrivals, special promotions, and insightful articles from BookSaw. Subscribe to our newsletter today!
+                                @L["Be the first to receive updates on new arrivals, special promotions, and insightful articles from BookSaw. Subscribe to our newsletter today!"]
                             </p>
-                            <form id="form">
-                                <input type="text" name="email" placeholder="Enter your email addresss here">
+                            <form id="form" onsubmit="event.preventDefault(); this.reset(); Swal.fire({ icon: 'info', text: this.dataset.done })"
+                                  data-done="@L["Đây là web demo nên email của bạn chưa được gửi đi."]">
+                                <input type="email" name="email" placeholder="@L["Enter your email address here"]" required>
                                 <button class="btn-subscribe">
-                                    <span>send</span>
+                                    <span>@L["send"]</span>
                                     <i class="icon icon-send"></i>
                                 </button>
                             </form>
@@ -304,9 +311,9 @@
 
                 <div class="section-header align-center">
                     <div class="title">
-                        <span>Read our articles</span>
+                        <span>@L["Read our articles"]</span>
                     </div>
-                    <h2 class="section-title">Latest Articles</h2>
+                    <h2 class="section-title">@L["Latest Articles"]</h2>
                 </div>
 
                 <div class="row">
@@ -316,30 +323,17 @@
                         <article class="column" data-aos="fade-up">
 
                             <figure>
-                                <a href="#" class="image-hvr-effect">
+                                
                                     <img src="/Asset/images/post-img1.jpg" alt="post" class="post-image">
-                                </a>
+                                
                             </figure>
 
                             <div class="post-item">
-                                <div class="meta-date">Mar 30, 2021</div>
-                                <h3><a href="#">Reading books always makes the moments happy</a></h3>
+                                <div class="meta-date">@L.Date(new DateTime(2021, 3, 30))</div>
+                                <h3>@L["Reading books always makes the moments happy"]</h3>
 
                                 <div class="links-element">
-                                    <div class="categories">inspiration</div>
-                                    <div class="social-links">
-                                        <ul>
-                                            <li>
-                                                <a href="#"><i class="icon icon-facebook"></i></a>
-                                            </li>
-                                            <li>
-                                                <a href="#"><i class="icon icon-twitter"></i></a>
-                                            </li>
-                                            <li>
-                                                <a href="#"><i class="icon icon-behance-square"></i></a>
-                                            </li>
-                                        </ul>
-                                    </div>
+                                    <div class="categories">@L["inspiration"]</div>
                                 </div><!--links-element-->
 
                             </div>
@@ -350,29 +344,16 @@
 
                         <article class="column" data-aos="fade-up" data-aos-delay="200">
                             <figure>
-                                <a href="#" class="image-hvr-effect">
+                                
                                     <img src="/Asset/images/post-img2.jpg" alt="post" class="post-image">
-                                </a>
+                                
                             </figure>
                             <div class="post-item">
-                                <div class="meta-date">Mar 29, 2021</div>
-                                <h3><a href="#">Reading books always makes the moments happy</a></h3>
+                                <div class="meta-date">@L.Date(new DateTime(2021, 3, 29))</div>
+                                <h3>@L["Five small habits to read more every day"]</h3>
 
                                 <div class="links-element">
-                                    <div class="categories">inspiration</div>
-                                    <div class="social-links">
-                                        <ul>
-                                            <li>
-                                                <a href="#"><i class="icon icon-facebook"></i></a>
-                                            </li>
-                                            <li>
-                                                <a href="#"><i class="icon icon-twitter"></i></a>
-                                            </li>
-                                            <li>
-                                                <a href="#"><i class="icon icon-behance-square"></i></a>
-                                            </li>
-                                        </ul>
-                                    </div>
+                                    <div class="categories">@L["inspiration"]</div>
                                 </div><!--links-element-->
 
                             </div>
@@ -383,29 +364,16 @@
 
                         <article class="column" data-aos="fade-up" data-aos-delay="400">
                             <figure>
-                                <a href="#" class="image-hvr-effect">
+                                
                                     <img src="/Asset/images/post-img3.jpg" alt="post" class="post-image">
-                                </a>
+                                
                             </figure>
                             <div class="post-item">
-                                <div class="meta-date">Feb 27, 2021</div>
-                                <h3><a href="#">Reading books always makes the moments happy</a></h3>
+                                <div class="meta-date">@L.Date(new DateTime(2021, 2, 27))</div>
+                                <h3>@L["How to choose your next book"]</h3>
 
                                 <div class="links-element">
-                                    <div class="categories">inspiration</div>
-                                    <div class="social-links">
-                                        <ul>
-                                            <li>
-                                                <a href="#"><i class="icon icon-facebook"></i></a>
-                                            </li>
-                                            <li>
-                                                <a href="#"><i class="icon icon-twitter"></i></a>
-                                            </li>
-                                            <li>
-                                                <a href="#"><i class="icon icon-behance-square"></i></a>
-                                            </li>
-                                        </ul>
-                                    </div>
+                                    <div class="categories">@L["inspiration"]</div>
                                 </div><!--links-element-->
 
                             </div>
@@ -413,15 +381,6 @@
 
                     </div>
 
-                </div>
-
-                <div class="row">
-
-                    <div class="btn-wrap align-center">
-                        <a href="#" class="btn btn-outline-accent btn-accent-arrow" tabindex="0">
-                            Read All Articles<i class="icon icon-ns-arrow-right"></i>
-                        </a>
-                    </div>
                 </div>
 
             </div>
@@ -444,9 +403,9 @@
 
                     <div class="col-md-7">
                         <div class="app-info">
-                            <h2 class="section-title divider">Download our app now !</h2>
+                            <h2 class="section-title divider">@L["The BookSaw app is coming soon"]</h2>
                             <p>
-                                Download the BookSaw mobile app to browse books, manage orders, and save your favorite titles anytime, anywhere.
+                                @L["Soon you will be able to browse books, manage orders, and save your favorite titles on your phone."]
                             </p>
                             <div class="google-app">
                                 <img src="/Asset/images/google-play.jpg" alt="google play">

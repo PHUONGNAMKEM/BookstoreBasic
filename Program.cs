@@ -1,8 +1,11 @@
 using System.Globalization;
+using System.Text.Encodings.Web;
+using System.Text.Unicode;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.WebEncoders;
 using Microsoft.Extensions.FileProviders;
 using WebBanSach.Models;
 
@@ -20,7 +23,7 @@ builder.Services.AddIdentity<ApplicationUser, IdentityRole>(o =>
     o.Password.RequireDigit = true;
     o.Password.RequireLowercase = o.Password.RequireUppercase = o.Password.RequireNonAlphanumeric = false;
     o.Lockout.MaxFailedAccessAttempts = 10;
-}).AddEntityFrameworkStores<ApplicationDbContext>();
+}).AddEntityFrameworkStores<ApplicationDbContext>().AddErrorDescriber<LangIdentityErrors>();
 builder.Services.ConfigureApplicationCookie(o =>
 {
     o.Cookie.Name = "bookstore.auth";
@@ -35,11 +38,16 @@ builder.Services.AddSession(o =>
     o.Cookie.IsEssential = true;
     o.Cookie.SameSite = SameSiteMode.Lax;
 });
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<Lang>();
+// Giữ nguyên chữ tiếng Việt trong HTML thay vì đổi thành mã &#x...;
+builder.Services.Configure<WebEncoderOptions>(o => o.TextEncoderSettings = new TextEncoderSettings(UnicodeRanges.All));
 var keys = builder.Configuration["DataProtection:Path"];
 if (!string.IsNullOrEmpty(keys))
     builder.Services.AddDataProtection().SetApplicationName("bookstore").PersistKeysToFileSystem(new DirectoryInfo(keys));
 
 var app = builder.Build();
+Lang.Load(app.Environment.ContentRootPath);
 app.UseForwardedHeaders(new ForwardedHeadersOptions
 {
     ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto
@@ -57,7 +65,8 @@ app.UseSession();
 
 app.MapGet("/health", async (ApplicationDbContext db) =>
     await db.Database.CanConnectAsync() ? Results.Ok("ok") : Results.StatusCode(503));
-app.Map("/loi", () => Results.Content("Có lỗi xảy ra. Vui lòng quay lại sau.", "text/plain; charset=utf-8", statusCode: 500));
+app.MapGet("/lang/{code}", Lang.Switch);
+app.Map("/loi", (Lang lang) => Results.Content(lang["Có lỗi xảy ra. Vui lòng quay lại sau."], "text/plain; charset=utf-8", statusCode: 500));
 app.MapControllerRoute("Default", "{controller=Home}/{action=Index}/{id?}");
 
 // Tạo tài khoản quản lý từ biến môi trường Admin__Username, Admin__Password (chỉ khi chưa có)

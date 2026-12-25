@@ -304,18 +304,10 @@
 <div class="sidebar-overlay"></div>
 
 <div class="admin-container">
-    <div class="admin-sidebar">
-        <h3>Admin Panel</h3>
-        <ul>
-            <li><a href="@Url.Action("Index", "Admin")">Dashboard</a></li>
-            <li><a href="@Url.Action("Books", "Admin")">Quản lý sách</a></li>
-            <li><a href="@Url.Action("Users", "Admin")">Quản lý người dùng</a></li>
-            <li><a href="@Url.Action("Orders", "Admin")">Quản lý đơn hàng</a></li>
-        </ul>
-    </div>
+    @Html.Partial("_AdminSidebar")
 
     <div class="admin-main-content">
-        <h2>Sửa người dùng</h2>
+        <h2>@L["Sửa người dùng"]</h2>
         <div class="edit-user-form">
             @using (Html.BeginForm("Edit_user", "Admin", FormMethod.Post))
             {
@@ -323,13 +315,13 @@
                 @Html.HiddenFor(model => model.Id)
 
                 <div class="form-group">
-                    <label for="UserName">UserName</label>
+                    <label for="UserName">@L["UserName"]</label>
                     @Html.TextBoxFor(model => model.UserName, new { @class = "form-control" })
                     @Html.ValidationMessageFor(model => model.UserName, "", new { @class = "validation-message" })
                 </div>
 
                 <div class="form-group">
-                    <label for="FullName">FullName</label>
+                    <label for="FullName">@L["FullName"]</label>
                     @Html.TextBoxFor(model => model.FullName, new { @class = "form-control" })
                     @Html.ValidationMessageFor(model => model.FullName, "", new { @class = "validation-message" })
                 </div>
@@ -341,14 +333,14 @@
                 </div>
 
                 <div class="form-group">
-                    <label for="Role">Role</label>
-                    @Html.DropDownListFor(model => model.Role, new SelectList(new[] { "Admin", "User" }), "Chọn vai trò", new { @class = "form-control" })
+                    <label for="Role">@L["Role"]</label>
+                    @Html.DropDownListFor(model => model.Role, new SelectList(new[] { "Admin", "User" }), L["Chọn vai trò"], new { @class = "form-control" })
                     @Html.ValidationMessageFor(model => model.Role, "", new { @class = "validation-message" })
                 </div>
 
                 <div class="form-actions">
-                    <button type="submit" class="btn btn-primary">Lưu</button>
-                    <a href="@Url.Action("Users", "Admin")" class="btn btn-secondary">Hủy</a>
+                    <button type="submit" class="btn btn-primary">@L["Lưu"]</button>
+                    <a href="@Url.Action("Users", "Admin")" class="btn btn-secondary">@L["Hủy"]</a>
                 </div>
             }
         </div>

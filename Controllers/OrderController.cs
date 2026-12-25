@@ -7,7 +7,7 @@ using WebBanSach.Models;
 namespace WebBanSach.Controllers
 {
     [Authorize]
-    public class OrderController(ApplicationDbContext db, UserManager<ApplicationUser> users) : Controller
+    public class OrderController(ApplicationDbContext db, UserManager<ApplicationUser> users, Lang lang) : Controller
     {
         public ActionResult Checkout()
         {
@@ -37,7 +37,7 @@ namespace WebBanSach.Controllers
         public ActionResult History()
         {
             var id = db.GetCustomerId(users.GetUserId(User));
-            return View(db.Orders.AsNoTracking().Where(x => x.UserId == id).ToList());
+            return View(db.Orders.AsNoTracking().Where(x => x.UserId == id).OrderByDescending(x => x.Id).ToList());
         }
 
         [HttpPost]
@@ -46,11 +46,11 @@ namespace WebBanSach.Controllers
             var customer = db.GetCustomerId(users.GetUserId(User));
             // Chỉ huỷ được đơn của chính mình
             var order = db.Orders.FirstOrDefault(x => x.Id == id && x.UserId == customer);
-            if (order == null) return Json(new { success = false, message = "Đơn hàng không tồn tại." });
-            if (order.Status == "1") return Json(new { success = false, message = "Đơn hàng đã được xử lý, không thể hủy." });
+            if (order == null) return Json(new { success = false, message = lang["Đơn hàng không tồn tại."] });
+            if (order.Status == "1") return Json(new { success = false, message = lang["Đơn hàng đã được xử lý, không thể hủy."] });
             order.Status = "2";
             db.SaveChanges();
-            return Json(new { success = true, message = "Đã hủy đơn hàng thành công." });
+            return Json(new { success = true, message = lang["Đã hủy đơn hàng thành công."] });
         }
     }
 }

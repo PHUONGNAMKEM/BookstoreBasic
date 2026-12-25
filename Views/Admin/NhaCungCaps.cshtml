@@ -105,30 +105,20 @@
 </style>
 
 <div class="admin-container">
-    <div class="admin-sidebar">
-        <h3>Admin Panel</h3>
-        <ul>
-            <li><a href="@Url.Action("Index", "Admin")">Dashboard</a></li>
-            <li><a href="@Url.Action("Books", "Admin")">Quản lý sách</a></li>
-            <li><a href="@Url.Action("Users", "Admin")">Quản lý người dùng</a></li>
-            <li><a href="@Url.Action("Orders", "Admin")">Quản lý đơn hàng</a></li>
-            <li><a href="@Url.Action("PhieuNhaps", "Admin")">Quản lý nhập hàng</a></li>
-            <li><a href="@Url.Action("NhaCungCaps", "Admin")">Quản lý nhà cung cấp</a></li>
-        </ul>
-    </div>
+    @Html.Partial("_AdminSidebar")
     <div class="admin-main-content">
-        <h2>Supplier Management</h2>
-        <a class="btn btn-accent" href="@Url.Action("CreateNhaCungCap", "Admin")">Thêm nhà cung cấp mới</a>
+        <h2>@L["Quản lý nhà cung cấp"]</h2>
+        <a class="btn btn-accent" href="@Url.Action("CreateNhaCungCap", "Admin")">@L["Thêm nhà cung cấp mới"]</a>
         <br /><br />
         <div class="table-container">
             <table class="table">
                 <thead>
                     <tr>
-                        <th>ID</th>
-                        <th>Tên nhà cung cấp</th>
-                        <th>Địa chỉ</th>
-                        <th>SĐT</th>
-                        <th>Chức năng</th>
+                        <th>@L["ID"]</th>
+                        <th>@L["Tên nhà cung cấp"]</th>
+                        <th>@L["Địa chỉ"]</th>
+                        <th>@L["SĐT"]</th>
+                        <th>@L["Chức năng"]</th>
                     </tr>
                 </thead>
                 <tbody>

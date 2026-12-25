@@ -364,18 +364,10 @@
 <div class="sidebar-overlay"></div>
 
 <div class="admin-container">
-    <div class="admin-sidebar">
-        <h3>Admin Panel</h3>
-        <ul>
-            <li><a href="@Url.Action("Index", "Admin")">Dashboard</a></li>
-            <li><a href="@Url.Action("Books", "Admin")">Quản lý sách</a></li>
-            <li><a href="@Url.Action("Users", "Admin")">Quản lý người dùng</a></li>
-            <li><a href="@Url.Action("Orders", "Admin")">Quản lý đơn hàng</a></li>
-        </ul>
-    </div>
+    @Html.Partial("_AdminSidebar")
 
     <div class="admin-main-content">
-        <h2>Sửa thông tin sách</h2>
+        <h2>@L["Sửa thông tin sách"]</h2>
 
 
 
@@ -386,7 +378,7 @@
                 @Html.HiddenFor(model => model.Id)
 
                 <div class="form-group">
-                    <label>Ảnh hiện tại</label>
+                    <label>@L["Ảnh hiện tại"]</label>
                     @if (!string.IsNullOrEmpty(Model.ImageUrl))
                     {
                         <div>
@@ -398,53 +390,53 @@
                     }
                     else
                     {
-                        <p>Chưa có ảnh</p>
+                        <p>@L["Chưa có ảnh"]</p>
                     }
                 </div>
 
                 <div class="form-group">
-                    <label for="imageFile">Chọn ảnh mới (nếu muốn thay đổi)</label>
+                    <label for="imageFile">@L["Chọn ảnh mới (nếu muốn thay đổi)"]</label>
                     <input type="file" id="imageFile" name="imageFile" class="form-control" accept="image/*" />
+                    @Html.ValidationMessage("imageFile", "", new { @class = "validation-message" })
                     <center>
-                        <img id="imagePreview" class="image-preview" alt="Preview" />
+                        <img id="imagePreview" class="image-preview" alt="@L["Preview"]" />
                     </center>
                  
                 </div>
 
                 <div class="form-group">
-                    <label for="Title">Tiêu đề</label>
+                    <label for="Title">@L["Tiêu đề"]</label>
                     @Html.TextBoxFor(model => model.Title, new { @class = "form-control" })
                     @Html.ValidationMessageFor(model => model.Title, "", new { @class = "validation-message" })
                 </div>
 
                 <div class="form-group">
-                    <label for="Description">Mô tả</label>
+                    <label for="Description">@L["Mô tả"]</label>
                     @Html.TextAreaFor(model => model.Description, new { @class = "form-control", rows = "4" })
                     @Html.ValidationMessageFor(model => model.Description, "", new { @class = "validation-message" })
                 </div>
 
                 <div class="form-group">
-                    <label for="Author">Tác giả</label>
+                    <label for="Author">@L["Tác giả"]</label>
                     @Html.TextBoxFor(model => model.Author, new { @class = "form-control" })
                     @Html.ValidationMessageFor(model => model.Author, "", new { @class = "validation-message" })
                 </div>
 
                 <div class="form-group">
-                    <label for="Price">Giá</label>
-                    @Html.TextBoxFor(model => model.Price, new { @class = "form-control", type = "number", step = "0.01" })
+                    <label for="Price">@L["Giá"]</label>
+                    @Html.TextBoxFor(model => model.Price, new { @class = "form-control", type = "number", step = "1", min = "0" })
                     @Html.ValidationMessageFor(model => model.Price, "", new { @class = "validation-message" })
                 </div>
 
                 <div class="form-group">
-                    <label for="CategoryId">Thể loại</label>
-                    @Html.DropDownListFor(model => model.CategoryId, (SelectList)ViewBag.CategoryId, Model.Category.Name, new { @class = "form-control" })
-                    @*@Html.TextBoxFor(model => model.Category.Name, new { @class = "form-control" })*@
-                    @Html.ValidationMessageFor(model => model.CategoryId, "", new { @class = "validation-message" })
+                    <label for="CategoryId">@L["Thể loại"]</label>
+                    @Html.DropDownListFor(model => model.CategoryId, (SelectList)ViewBag.CategoryId, L["Chọn thể loại"], new { @class = "form-control" })
+                                        @Html.ValidationMessageFor(model => model.CategoryId, "", new { @class = "validation-message" })
                 </div>
 
                 <div class="form-actions">
-                    <button type="submit" class="btn btn-primary">Sửa</button>
-                    <a href="@Url.Action("Books", "Admin")" class="btn btn-secondary">Hủy</a>
+                    <button type="submit" class="btn btn-primary">@L["Sửa"]</button>
+                    <a href="@Url.Action("Books", "Admin")" class="btn btn-secondary">@L["Hủy"]</a>
                 </div>
             }
         </div>

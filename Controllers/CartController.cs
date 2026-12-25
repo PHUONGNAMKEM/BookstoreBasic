@@ -6,7 +6,7 @@ using WebBanSach.Models;
 
 namespace WebBanSach.Controllers
 {
-    public class CartController(ApplicationDbContext db) : Controller
+    public class CartController(ApplicationDbContext db, Lang lang) : Controller
     {
         public ActionResult Index() => View(HttpContext.Session.GetCart());
 
@@ -15,12 +15,12 @@ namespace WebBanSach.Controllers
         public ActionResult AddToCart(int id)
         {
             var book = Them(id);
-            if (book == null) return Json(new { success = false, message = "Sách không tồn tại." });
+            if (book == null) return Json(new { success = false, message = lang["Sách không tồn tại."] });
             var cart = HttpContext.Session.GetCart();
             return Json(new
             {
                 success = true,
-                message = "Sản phẩm đã được thêm vào giỏ hàng.",
+                message = lang["Sản phẩm đã được thêm vào giỏ hàng."],
                 totalQuantity = cart.Sum(c => c.Quantity),
                 totalPrice = cart.Sum(c => c.Price * c.Quantity),
                 soldCount = book.Stock

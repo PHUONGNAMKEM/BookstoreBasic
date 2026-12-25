@@ -7,7 +7,7 @@ using WebBanSach.Models;
 namespace WebBanSach.Controllers
 {
     [ApiController, Route("api/book")]
-    public class BookApiController(ApplicationDbContext db) : ControllerBase
+    public class BookApiController(ApplicationDbContext db, Lang lang) : ControllerBase
     {
         private const int Size = 100; // mỗi lần trả tối đa 100 cuốn, dùng ?page= để lấy tiếp
 
@@ -24,7 +24,7 @@ namespace WebBanSach.Controllers
         [HttpGet("search")]
         public IActionResult SearchBooks(string query, int page = 1)
         {
-            if (string.IsNullOrWhiteSpace(query)) return BadRequest("Vui lòng nhập từ khóa tìm kiếm.");
+            if (string.IsNullOrWhiteSpace(query)) return BadRequest(lang["Vui lòng nhập từ khóa tìm kiếm."]);
             return Ok(Page(db.Books.Where(b => b.Title.Contains(query) || b.Author.Contains(query)), page));
         }
 

@@ -1,7 +1,6 @@
 @model List<WebBanSach.Models.Order>
 
 @{
-    ViewBag.Title = "Orders";
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
 
@@ -161,33 +160,23 @@
 
 <div class="admin-container">
     <!-- Sidebar -->
-    <div class="admin-sidebar">
-        <h3>Admin Panel</h3>
-        <ul>
-            <li><a href="@Url.Action("Index", "Admin")">Dashboard</a></li>
-            <li><a href="@Url.Action("Books", "Admin")">Quản lý sách</a></li>
-            <li><a href="@Url.Action("Users", "Admin")">Quản lý người dùng</a></li>
-            <li><a href="@Url.Action("Orders", "Admin")">Quản lý đơn hàng</a></li>
-            <li><a href="@Url.Action("PhieuNhaps", "Admin")">Quản lý nhập hàng</a></li>
-            <li><a href="@Url.Action("NhaCungCaps", "Admin")">Quản lý nhà cung cấp</a></li>
-        </ul>
-    </div>
+    @Html.Partial("_AdminSidebar")
 
     <!-- Main content -->
     <div class="admin-main-content">
-        <h2>Danh sách đơn hàng</h2>
-        <a class="btn btn-accent" href="@Url.Action("Create_order", "Admin")">Create a new order</a>
+        <h2>@L["Danh sách đơn hàng"]</h2>
+        <a class="btn btn-accent" href="@Url.Action("Create_order", "Admin")">@L["Create a new order"]</a>
         <br />  <br />
         <!-- Bọc bảng trong div có thanh cuộn -->
         <div class="table-container">
             <table class="table">
                 <tr>
-                    <th>ID</th>
-                    <th>Ngày đặt</th>
+                    <th>@L["ID"]</th>
+                    <th>@L["Ngày đặt"]</th>
 
-                    <th>Trạng thái</th>
-                    <th>Tổng tiền</th>
-                    <th style="text-align:center">Chức năng</th>
+                    <th>@L["Trạng thái"]</th>
+                    <th>@L["Tổng tiền"]</th>
+                    <th style="text-align:center">@L["Chức năng"]</th>
                 </tr>
 
                 @foreach (var order in Model)
@@ -198,31 +187,31 @@
                         order.Status == "2" ? "table-danger" : ""
                     )">
                         <td>@order.Id</td>
-                        <td>@order.OrderDate.ToString("dd/MM/yyyy")</td>
+                        <td>@L.Date(order.OrderDate)</td>
 
                         <td>
                             @if (order.Status == "0")
                             {
-                                <span class="text-secondary"><i class="fa fa-clock"></i> Đang xử lý</span>
+                                <span class="text-dark"><i class="fa fa-clock"></i> @L["Đang xử lý"]</span>
                             }
                             else if (order.Status == "1")
                             {
-                                <span class="text-success"><i class="fa fa-check-circle"></i> Đã xử lý</span>
+                                <span class="text-success"><i class="fa fa-check-circle"></i> @L["Đã xử lý"]</span>
                             }
                             else
                             {
-                                <span class="text-danger"><i class="fa fa-times-circle"></i> Đã hủy</span>
+                                <span class="text-danger"><i class="fa fa-times-circle"></i> @L["Đã hủy"]</span>
                             }
 
                
                
                             </td>
 
-                            <td>@string.Format("{000:N3}", order.OrderDetails.Sum(x => x.UnitPrice))₫</td>
+                            <td>@L.Money(order.OrderDetails.Sum(x => x.UnitPrice * x.Quantity))</td>
                             <td style="text-align:center">
                                 @if (order.Status != "2")
                                 {
-                                    <a title="Duyệt đơn" href="@Url.Action("ConfirmOrder", "Admin", new { Id = order.Id })"
+                                    <a title="@L["Duyệt đơn"]" href="@Url.Action("ConfirmOrder", "Admin", new { Id = order.Id })"
                                        style="margin-right:10px; color:green;">
                                         <i class="fas fa-check-circle"></i>
                                     </a>
@@ -230,7 +219,7 @@
                                 else
                                 {
                                     <i class="fas fa-check-circle" style="margin-right:10px; color:gray; opacity:0.5; cursor: not-allowed;"
-                                       title="Đơn đã hủy - không thể duyệt"></i>
+                                       title="@L["Đơn đã hủy - không thể duyệt"]"></i>
                                 }
                                 <a style="margin-right:10px" href="@Url.Action("Delete_order", "Admin", new {id=order.Id})">
                                     <i class="fas fa-trash-alt"></i>

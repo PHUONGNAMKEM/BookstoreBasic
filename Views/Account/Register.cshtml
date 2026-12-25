@@ -14,7 +14,7 @@
         border: 1px solid #e6decf;
         border-radius: 10px;
         box-shadow: 0 6px 15px rgba(0, 0, 0, 0.1);
-        font-family: 'Georgia', serif;
+        font-family: var(--heading-font);
     }
 
         .register-container h2 {
@@ -69,7 +69,7 @@
         }
 
     .message {
-        font-family: 'Times New Roman';
+        font-family: var(--heading-font);
     }
 
     .alert-danger {
@@ -84,7 +84,7 @@
 </style>
 
 <div class="register-container">
-    <h2>Register New Account</h2>
+    <h2>@L["Register New Account"]</h2>
 
     @if (TempData["RegisterMessage"] != null)
     {
@@ -98,30 +98,30 @@
         @Html.AntiForgeryToken()
 
         <div class="form-group">
-            @Html.LabelFor(m => m.Username)
-            @Html.TextBoxFor(m => m.Username, new { @class = "form-control", placeholder = "Enter your username" })
+            @Html.LabelFor(m => m.Username, L["Username"])
+            @Html.TextBoxFor(m => m.Username, new { @class = "form-control", placeholder = L["Enter your username"] })
         </div>
 
         <div class="form-group">
-            @Html.LabelFor(m => m.Fullname)
-            @Html.TextBoxFor(m => m.Fullname, new { @class = "form-control", placeholder = "Enter your full name" })
+            @Html.LabelFor(m => m.Fullname, L["Fullname"])
+            @Html.TextBoxFor(m => m.Fullname, new { @class = "form-control", placeholder = L["Enter your full name"] })
         </div>
 
         <div class="form-group">
-            @Html.LabelFor(m => m.Email)
-            @Html.TextBoxFor(m => m.Email, new { @class = "form-control", placeholder = "Enter your email" })
+            @Html.LabelFor(m => m.Email, L["Email"])
+            @Html.TextBoxFor(m => m.Email, new { @class = "form-control", placeholder = L["Enter your email"] })
         </div>
 
         <div class="form-group">
-            @Html.LabelFor(m => m.Password)
-            @Html.PasswordFor(m => m.Password, new { @class = "form-control", placeholder = "Enter your password" })
+            @Html.LabelFor(m => m.Password, L["Password"])
+            @Html.PasswordFor(m => m.Password, new { @class = "form-control", placeholder = L["Enter your password"] })
         </div>
 
-        <button type="submit" class="btn-register">Register</button>
+        <button type="submit" class="btn-register">@L["Register"]</button>
     }
 
     <div class="register-footer">
-        Already have an account?
-        <a href="@Url.Action("Login", "Account")">Login here</a>
+        @L["Already have an account?"]
+        <a href="@Url.Action("Login", "Account")">@L["Login here"]</a>
     </div>
 </div>

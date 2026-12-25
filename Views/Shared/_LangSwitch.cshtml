@@ -1,0 +1,11 @@
+@{
+    // Trang hiện ra sau khi gửi form (POST) thì chỉ quay lại địa chỉ, không kèm dữ liệu
+    var request = Context.Request;
+    var here = request.PathBase + request.Path + (HttpMethods.IsGet(request.Method) ? request.QueryString.Value : "");
+    var back = Uri.EscapeDataString(here);
+}
+<span class="lang-switch" style="white-space: nowrap;">
+    <a href="/lang/vi?returnUrl=@back" hreflang="vi" title="Tiếng Việt" style="@(L.IsVi ? "font-weight:700;text-decoration:underline;" : "opacity:.7;")">VI</a>
+    <span style="opacity:.5;">|</span>
+    <a href="/lang/en?returnUrl=@back" hreflang="en" title="English" style="@(L.IsVi ? "opacity:.7;" : "font-weight:700;text-decoration:underline;")">EN</a>
+</span>

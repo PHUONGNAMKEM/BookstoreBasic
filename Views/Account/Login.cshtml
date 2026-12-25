@@ -14,7 +14,7 @@
         border: 1px solid #e6decf;
         border-radius: 10px;
         box-shadow: 0 6px 15px rgba(0, 0, 0, 0.1);
-        font-family: 'Georgia', serif;
+        font-family: var(--heading-font);
     }
 
         .login-container h2 {
@@ -68,12 +68,12 @@
             text-decoration: underline;
         }
     .message {
-        font-family: 'Times New Roman';
+        font-family: var(--heading-font);
     }
 </style>
 
 <div class="login-container">
-    <h2>Login to Your Account</h2>
+    <h2>@L["Login to Your Account"]</h2>
     @if (TempData["LoginMessage"] != null)
     {
         <div class="alert alert-danger text-center" style="margin-bottom: 15px;">
@@ -83,20 +83,20 @@
     @using (Html.BeginForm())
     {
         <div class="form-group">
-            @Html.LabelFor(m => m.Username)
-            @Html.TextBoxFor(m => m.Username, new { @class = "form-control", placeholder = "Enter your username" })
+            @Html.LabelFor(m => m.Username, L["Username"])
+            @Html.TextBoxFor(m => m.Username, new { @class = "form-control", placeholder = L["Enter your username"] })
         </div>
 
         <div class="form-group">
-            @Html.LabelFor(m => m.Password)
-            @Html.PasswordFor(m => m.Password, new { @class = "form-control", placeholder = "Enter your password" })
+            @Html.LabelFor(m => m.Password, L["Password"])
+            @Html.PasswordFor(m => m.Password, new { @class = "form-control", placeholder = L["Enter your password"] })
         </div>
 
-        <button type="submit" class="btn-login">Login</button>
+        <button type="submit" class="btn-login">@L["Login"]</button>
     }
 
     <div class="login-footer">
-        Don't have an account?
-        <a href="@Url.Action("Register", "Account")">Register here</a>
+        @L["Don't have an account?"]
+        <a href="@Url.Action("Register", "Account")">@L["Register here"]</a>
     </div>
 </div>

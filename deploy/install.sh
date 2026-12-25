@@ -59,6 +59,7 @@ if [ "$tables" = 0 ]; then
 else
     echo "Đã có $tables bảng, giữ nguyên dữ liệu."
 fi
+sql -d "$DB_NAME" < "$REPO_DIR/database/updates.sql"
 
 step "3/7 User hệ thống, thư mục, file env"
 id "$APP" >/dev/null 2>&1 || useradd --system --user-group --home-dir "$DATA_DIR" --create-home --shell /usr/sbin/nologin "$APP"

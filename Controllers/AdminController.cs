@@ -14,7 +14,7 @@ namespace WebBanSach.Controllers
     /// Bản gốc kiểm tra riêng từng hàm và bỏ sót duyệt đơn, nhà cung cấp, chi tiết phiếu nhập.
     /// </summary>
     [Authorize]
-    public class AdminController(ApplicationDbContext db, UserManager<ApplicationUser> users, IConfiguration config, IWebHostEnvironment env) : Controller
+    public class AdminController(ApplicationDbContext db, UserManager<ApplicationUser> users, IConfiguration config, IWebHostEnvironment env, Lang lang) : Controller
     {
         public override async Task OnActionExecutionAsync(ActionExecutingContext context, ActionExecutionDelegate next)
         {
@@ -106,7 +106,7 @@ namespace WebBanSach.Controllers
         {
             if (db.OrderDetails.Any(o => o.BookId == id))
             {
-                TempData["ErrorMessage"] = "Không thể xóa sách vì sách đang được sử dụng trong đơn hàng.";
+                TempData["ErrorMessage"] = lang["Không thể xóa sách vì sách đang được sử dụng trong đơn hàng."];
                 return RedirectToAction("Delete_book", new { id });
             }
             db.Books.Where(b => b.Id == id).ExecuteDelete();
@@ -119,16 +119,17 @@ namespace WebBanSach.Controllers
         public ActionResult Create_user() => View();
 
         [HttpPost, ValidateAntiForgeryToken]
-        public async Task<ActionResult> Create_user(string userName, string fullName, string email, string role)
+        public async Task<ActionResult> Create_user(string userName, string fullName, string email, string password, string role)
         {
-            // Như bản gốc: tài khoản tạo ở đây chưa có mật khẩu
             var user = new ApplicationUser { UserName = userName, FullName = fullName, Email = email, Role = role };
-            if (string.IsNullOrWhiteSpace(fullName)) ModelState.AddModelError("FullName", "Vui lòng nhập họ tên.");
+            if (string.IsNullOrWhiteSpace(fullName)) ModelState.AddModelError("FullName", lang["Vui lòng nhập họ tên."]);
+            else if (string.IsNullOrEmpty(password)) ModelState.AddModelError("PasswordHash", lang["Vui lòng nhập mật khẩu."]);
             else
             {
-                var result = await users.CreateAsync(user);
+                var result = await users.CreateAsync(user, password);
                 if (result.Succeeded) return RedirectToAction("Users");
-                ModelState.AddModelError("UserName", result.Errors.First().Description);
+                var loi = result.Errors.First();
+                ModelState.AddModelError(loi.Code.StartsWith("Password") ? "PasswordHash" : "UserName", loi.Description);
             }
             return View(user);
         }
@@ -148,7 +149,7 @@ namespace WebBanSach.Controllers
             user.FullName = fullName;
             user.Email = email;
             user.Role = role;
-            if (string.IsNullOrWhiteSpace(fullName)) ModelState.AddModelError("FullName", "Vui lòng nhập họ tên.");
+            if (string.IsNullOrWhiteSpace(fullName)) ModelState.AddModelError("FullName", lang["Vui lòng nhập họ tên."]);
             else
             {
                 var result = await users.UpdateAsync(user);
@@ -313,7 +314,7 @@ namespace WebBanSach.Controllers
                     PhieuNhapId = ct.PhieuNhapId, BookId = ct.BookId, SoLuong = ct.SoLuong, DonGiaNhap = ct.DonGiaNhap
                 });
                 db.SaveChanges();
-                TempData["SuccessMessage"] = "Đã thêm chi tiết cho phiếu nhập.";
+                TempData["SuccessMessage"] = lang["Đã thêm chi tiết cho phiếu nhập."];
                 return RedirectToAction("AddChiTietPhieuNhap", new { phieuNhapId = ct.PhieuNhapId });
             }
             ViewBag.PhieuNhapId = ct.PhieuNhapId;
@@ -368,7 +369,7 @@ namespace WebBanSach.Controllers
 
         // ===== Dùng chung =====
         private void DanhSachTheLoai(int? chon = null) =>
-            ViewBag.CategoryId = new SelectList(db.Categories.AsNoTracking().ToList(), "Id", "Name", chon);
+            ViewBag.CategoryId = new SelectList(db.Categories.AsNoTracking().ToList().Select(c => new { c.Id, Name = lang[c.Name] }), "Id", "Name", chon);
 
         private void DanhSachNhaCungCap(int? chon = null) =>
             ViewBag.NhaCungCapId = new SelectList(db.NhaCungCaps.AsNoTracking().ToList(), "Id", "TenNhaCungCap", chon);
@@ -383,7 +384,7 @@ namespace WebBanSach.Controllers
             var ext = Path.GetExtension(file.FileName).ToLowerInvariant();
             if (ext is not (".jpg" or ".jpeg" or ".png" or ".gif"))
             {
-                ModelState.AddModelError("imageFile", "Vui lòng chọn file ảnh có định dạng .jpg, .jpeg, .png hoặc .gif.");
+                ModelState.AddModelError("imageFile", lang["Vui lòng chọn file ảnh có định dạng .jpg, .jpeg, .png hoặc .gif."]);
                 return false;
             }
             Directory.CreateDirectory(ThuMucAnh);

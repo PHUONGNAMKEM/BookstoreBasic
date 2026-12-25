@@ -1,7 +1,6 @@
 @model List<WebBanSach.Models.ApplicationUser>
 
 @{
-    ViewBag.Title = "Users";
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
 
@@ -163,22 +162,12 @@
 
 <div class="admin-container">
     <!-- Sidebar -->
-    <div class="admin-sidebar">
-        <h3>Admin Panel</h3>
-        <ul>
-            <li><a href="@Url.Action("Index", "Admin")">Dashboard</a></li>
-            <li><a href="@Url.Action("Books", "Admin")">Quản lý sách</a></li>
-            <li><a href="@Url.Action("Users", "Admin")">Quản lý người dùng</a></li>
-            <li><a href="@Url.Action("Orders", "Admin")">Quản lý đơn hàng</a></li>
-            <li><a href="@Url.Action("PhieuNhaps", "Admin")">Quản lý nhập hàng</a></li>
-            <li><a href="@Url.Action("NhaCungCaps", "Admin")">Quản lý nhà cung cấp</a></li>
-        </ul>
-    </div>
+    @Html.Partial("_AdminSidebar")
 
     <!-- Main content -->
     <div class="admin-main-content">
-        <h2>Danh sách người dùng</h2>
-        <a class="btn btn-accent" href="@Url.Action("Create_user", "Admin")">Create a new user</a>
+        <h2>@L["Danh sách người dùng"]</h2>
+        <a class="btn btn-accent" href="@Url.Action("Create_user", "Admin")">@L["Create a new user"]</a>
         <br />  <br />
         <!-- Bọc bảng trong div có thanh cuộn -->
         <div class="table-container">
@@ -187,11 +176,11 @@
             <table class="table">
                 <tr>
 
-                    <th>Username</th>
-                    <th>Fullname</th>
+                    <th>@L["Username"]</th>
+                    <th>@L["Fullname"]</th>
                     <th>Email</th>
-                    <th>Vai trò</th>
-                    <th style="text-align:center">Chức năng</th>
+                    <th>@L["Vai trò"]</th>
+                    <th style="text-align:center">@L["Chức năng"]</th>
                 </tr>
 
                 @foreach (var user in Model)
@@ -201,7 +190,7 @@
                         <td>@user.UserName</td>
                         <td>@user.FullName</td>
                         <td>@user.Email</td>
-                        <td>@user.Role</td>
+                        <td>@L[user.Role]</td>
                         <td style="text-align:center">
                             <a style="margin-right:10px" href="@Url.Action("Delete_user", "Admin", new {id=user.Id})">
                                 <i class="fas fa-trash-alt"></i>

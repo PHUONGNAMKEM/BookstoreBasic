@@ -2064,7 +2064,7 @@ img.books-image {
 }
 
 #quotation .author-name {
-  font-family: "Prata", Georgia, serif;
+  font-family: var(--heading-font);
   font-size: 1.4em;
 }
 
@@ -2212,7 +2212,7 @@ span.prev-price {
 }
 
 #latest-blog .meta-date {
-  font-family: "Prata", Georgia, serif;
+  font-family: var(--heading-font);
   color: #74642F;
   padding-bottom: 20px;
 }

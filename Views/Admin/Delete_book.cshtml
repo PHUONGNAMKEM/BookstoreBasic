@@ -1,7 +1,7 @@
 @model WebBanSach.Models.Book
 
 @{
-    ViewBag.Title = "Sửa thông tin sách";
+    ViewBag.Title = "Xóa sách";
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
 
@@ -307,26 +307,17 @@
 <div class="sidebar-overlay"></div>
 
 <div class="admin-container">
-    <div class="admin-sidebar">
-        <h3>Admin Panel</h3>
-        <ul>
-            <li><a href="@Url.Action("Index", "Admin")">Dashboard</a></li>
-            <li><a href="@Url.Action("Books", "Admin")">Quản lý sách</a></li>
-            <li><a href="@Url.Action("Users", "Admin")">Quản lý người dùng</a></li>
-            <li><a href="@Url.Action("Orders", "Admin")">Quản lý đơn hàng</a></li>
-        </ul>
-    </div>
+    @Html.Partial("_AdminSidebar")
 
     <div class="admin-main-content">
-        <h2>Thông tin sách</h2>
+        <h2>@L["Xóa sách"]</h2>
 
         <div class="create-book-form">
             <form action="@Url.Action("Delete_book", "Admin")" method="post">
                 @Html.AntiForgeryToken()
-                @*@Html.HiddenFor(model => model.Id)*@
-                <input type="hidden" name="id" value="@Model.Id" />
+                                <input type="hidden" name="id" value="@Model.Id" />
 
-                <h2 style="text-align:center">Xác nhận xóa sách này?</h2>
+                <h2 style="text-align:center">@L["Xác nhận xóa sách này?"]</h2>
                 @if (TempData["SuccessMessage"] != null)
                 {
                     <div class="alert alert-success">@TempData["SuccessMessage"]</div>
@@ -336,44 +327,44 @@
                     <div class="alert alert-danger">@TempData["ErrorMessage"]</div>
                 }
                 <div class="form-group">
-                    <label for="Title">Tiêu đề</label>
+                    <label for="Title">@L["Tiêu đề"]</label>
                     @Html.TextBoxFor(model => model.Title, new { @class = "form-control" })
 
                 </div>
 
                 <div class="form-group">
-                    <label for="Description">Mô tả</label>
+                    <label for="Description">@L["Mô tả"]</label>
                     @Html.TextAreaFor(model => model.Description, new { @class = "form-control", rows = "4" })
 
                 </div>
 
                 <div class="form-group">
-                    <label for="Author">Tác giả</label>
+                    <label for="Author">@L["Tác giả"]</label>
                     @Html.TextBoxFor(model => model.Author, new { @class = "form-control" })
 
                 </div>
 
                 <div class="form-group">
-                    <label for="Price">Giá</label>
+                    <label for="Price">@L["Giá"]</label>
                     @Html.TextBoxFor(model => model.Price, new { @class = "form-control", type = "number", step = "0.01" })
 
                 </div>
 
                 <div class="form-group">
-                    <label for="ImageUrl">URL hình ảnh</label>
+                    <label for="ImageUrl">@L["URL hình ảnh"]</label>
                     @Html.TextBoxFor(model => model.ImageUrl, new { @class = "form-control" })
 
                 </div>
 
                 <div class="form-group">
-                    <label for="CategoryId">Thể loại</label>
+                    <label for="CategoryId">@L["Thể loại"]</label>
                     @Html.TextBoxFor(model => model.Category.Name, new { @class = "form-control" })
 
                 </div>
 
                 <div class="form-actions">
-                    <button type="submit" class="btn btn-primary">Xóa</button>
-                    <a href="@Url.Action("Books", "Admin")" class="btn btn-secondary">Hủy</a>
+                    <button type="submit" class="btn btn-primary">@L["Xóa"]</button>
+                    <a href="@Url.Action("Books", "Admin")" class="btn btn-secondary">@L["Hủy"]</a>
                 </div>
             </form>
         </div>

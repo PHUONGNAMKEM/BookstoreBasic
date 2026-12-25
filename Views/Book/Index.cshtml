@@ -1,48 +1,59 @@
-@* Views/Book/Index.cshtml *@
 @model IEnumerable<WebBanSach.Models.Book>
 
 @{
-    ViewBag.Title = "Book List";
+    string query = ViewBag.Query;
+    ViewBag.Title = query == null ? "All Books" : "Search results";
 }
+
+<style>
+    .book-image { width: 80%; height: 280px; object-fit: cover; display: block; margin: 0 auto; }
+    .product-item { box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15); border-radius: 8px; padding: 10px; margin-bottom: 20px; }
+    .book-search { display: flex; gap: 10px; max-width: 560px; margin: 0 auto 40px; }
+        .book-search input { flex: 1; margin: 0; }
+        .book-search button { margin: 0; white-space: nowrap; }
+</style>
 
 <section id="featured-books" class="py-5 my-5">
     <div class="container">
         <div class="section-header align-center">
             <div class="title">
-                <span>Our Collection</span>
+                <span>@L["Our Collection"]</span>
             </div>
-            <h2 class="section-title">All Books</h2>
+            <h2 class="section-title">@L[(string)ViewBag.Title]</h2>
         </div>
+
+        <form method="get" action="/Book" class="book-search" role="search">
+            <input type="search" name="query" value="@query" class="form-control" placeholder="@L["Search by title or author"]" />
+            <button type="submit" class="btn btn-primary">@L["Search"]</button>
+        </form>
+
+        @if (!Model.Any())
+        {
+            <p class="text-center">
+                @L["Không tìm thấy sách nào khớp với"] “@query”.
+                <a href="/Book">@L["Xem tất cả sách"]</a>
+            </p>
+        }
 
         <div class="row">
             @foreach (var book in Model)
             {
-                <div class="col-md-3">
-                    <div class="product-item">
-                        <figure class="product-style">
-                            
-                            <a href="@Url.Action("Detail", "Book", new { id = book.Id })" class="add-to-cart"><img src="@book.ImageUrl" alt="@book.Title" class="product-item" /></a>
-                        </figure>
-                        <figcaption>
-                            <h3>@book.Title</h3>
-                            <span>@book.Author</span>
-                            <div class="item-price">@string.Format("{00:N3}", @book.Price) </div>
-                            <a href="@Url.Action("AddToCart", "Cart", new { id = book.Id })" class="add-to-cart" style="font-size:25px; text-decoration: underline;">Add to Cart</a>
-
-                    </div>
-                </div>
+                @Html.Partial("_BookItemPartial", book)
             }
         </div>
-        <div class="text-center">
-            @if (ViewBag.Page > 1)
-            {
-                <a class="btn btn-light" href="@Url.Action("Index", "Book", new { page = ViewBag.Page - 1 })">«</a>
-            }
-            <span class="mx-2">@ViewBag.Page</span>
-            @if (ViewBag.HasNext)
-            {
-                <a class="btn btn-light" href="@Url.Action("Index", "Book", new { page = ViewBag.Page + 1 })">»</a>
-            }
-        </div>
+        @if (ViewBag.Page > 1 || ViewBag.HasNext)
+        {
+            <div class="text-center">
+                @if (ViewBag.Page > 1)
+                {
+                    <a class="btn btn-light" href="@Url.Action("Index", "Book", new { query, page = ViewBag.Page - 1 })">«</a>
+                }
+                <span class="mx-2">@ViewBag.Page</span>
+                @if (ViewBag.HasNext)
+                {
+                    <a class="btn btn-light" href="@Url.Action("Index", "Book", new { query, page = ViewBag.Page + 1 })">»</a>
+                }
+            </div>
+        }
     </div>
 </section>

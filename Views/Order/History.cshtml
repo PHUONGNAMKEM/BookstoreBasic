@@ -1,25 +1,25 @@
 @model IEnumerable<WebBanSach.Models.Order>
 @{
-    ViewBag.Title = "History";
+    ViewBag.Title = "History order";
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
 
 <div class="container mt-4">
-    <h2 class="text-center mb-4">🧾 Lịch sử Đơn Hàng</h2>
+    <h2 class="text-center mb-4">🧾 @L["Lịch sử đơn hàng"]</h2>
     <table class="table table-bordered table-striped table-hover" id="myTable">
         <thead class="thead-dark">
             <tr>
-                <th>Id</th>
-                <th>Ngày đặt</th>
-                <th>Trạng thái</th>
-                <th>Chức năng</th>
+                <th>@L["Id"]</th>
+                <th>@L["Ngày đặt"]</th>
+                <th>@L["Trạng thái"]</th>
+                <th>@L["Chức năng"]</th>
             </tr>
         </thead>
         <tbody>
             @if (!Model.Any())
             {
                 <tr>
-                    <td colspan="4" class="text-center text-muted">Bạn chưa có đơn hàng nào.</td>
+                    <td colspan="4" class="text-center text-muted">@L["Bạn chưa có đơn hàng nào."]</td>
                 </tr>
             }
             else
@@ -32,29 +32,29 @@
                         item.Status == "2" ? "table-danger" : ""
                     )">
                         <td>@item.Id</td>
-                        <td>@item.OrderDate</td>
+                        <td>@L.Date(item.OrderDate)</td>
                         <td>
                             @if (item.Status == "0")
                             {
-                                <span class="text-secondary"><i class="fa fa-clock"></i> Đang xử lý</span>
+                                <span class="text-dark"><i class="fa fa-clock"></i> @L["Đang xử lý"]</span>
                             }
                             else if (item.Status == "1")
                             {
-                                <span class="text-success"><i class="fa fa-check-circle"></i> Đã xử lý</span>
+                                <span class="text-success"><i class="fa fa-check-circle"></i> @L["Đã xử lý"]</span>
                             }
                             else
                             {
-                                <span class="text-danger"><i class="fa fa-times-circle"></i> Đã hủy</span>
+                                <span class="text-danger"><i class="fa fa-times-circle"></i> @L["Đã hủy"]</span>
                             }
                         </td>
                         <td>
                             @if (item.Status == "0")
                             {
-                                <button class="btn btn-success btn-sm cancel-btn" data-id="@item.Id">Hủy đơn</button>
+                                <button class="btn btn-success btn-sm cancel-btn" data-id="@item.Id">@L["Hủy đơn"]</button>
                             }
                             else
                             {
-                                <button class="btn btn-danger btn-sm" disabled>Hủy đơn</button>
+                                <button class="btn btn-danger btn-sm" disabled>@L["Hủy đơn"]</button>
                             }
                         </td>
                     </tr>
@@ -72,14 +72,14 @@
                  const orderId = $(this).data('id');
 
                  Swal.fire({
-                     title: 'Xác nhận hủy đơn?',
-                     text: "Thao tác này không thể hoàn tác!",
+                     title: @Json.Serialize(L["Xác nhận hủy đơn?"]),
+                     text: @Json.Serialize(L["Thao tác này không thể hoàn tác!"]),
                      icon: 'warning',
                      showCancelButton: true,
                      confirmButtonColor: '#3085d6',
                      cancelButtonColor: '#d33',
-                     confirmButtonText: 'Có, hủy đơn!',
-                     cancelButtonText: 'Không'
+                     confirmButtonText: @Json.Serialize(L["Có, hủy đơn!"]),
+                     cancelButtonText: @Json.Serialize(L["Không"])
                  }).then((result) => {
                      if (result.isConfirmed) {
                          $.ajax({
@@ -88,15 +88,15 @@
                              data: { id: orderId },
                              success: function (response) {
                                  if (response.success) {
-                                     Swal.fire('Đã hủy!', response.message, 'success').then(() => {
+                                     Swal.fire(@Json.Serialize(L["Đã hủy!"]), response.message, 'success').then(() => {
                                          location.reload();
                                      });
                                  } else {
-                                     Swal.fire('Lỗi', response.message, 'error');
+                                     Swal.fire(@Json.Serialize(L["Lỗi"]), response.message, 'error');
                                  }
                              },
                              error: function () {
-                                 Swal.fire('Lỗi', 'Không thể kết nối đến máy chủ.', 'error');
+                                 Swal.fire(@Json.Serialize(L["Lỗi"]), @Json.Serialize(L["Không thể kết nối đến máy chủ."]), 'error');
                              }
                          });
                      }

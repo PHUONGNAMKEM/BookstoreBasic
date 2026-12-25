@@ -13,3 +13,11 @@ Bản gốc của nhóm: https://github.com/Hoctapjs/WebBanSach
 ## Đưa lên VPS
 
 Xem phần đầu file `deploy/install.sh`. Mật khẩu được tạo ngẫu nhiên trên VPS, nằm ở `/etc/booksaw/booksaw.env`.
+
+## Hai ngôn ngữ
+
+Giao diện có tiếng Việt và tiếng Anh, bấm VI | EN trên thanh menu để đổi. Lần đầu vào web lấy theo ngôn ngữ của trình duyệt.
+
+Trong view viết `@L["Giỏ hàng"]`, trong controller viết `lang["..."]`. Khoá là câu gốc, bản dịch nằm ở `i18n/vi.json` và `i18n/en.json`. Giá tiền dùng `@L.Money(...)`, ngày dùng `@L.Date(...)`.
+
+`database/updates.sql` chỉnh lại giá sách cho database đang chạy. Script cài đặt tự chạy file này mỗi lần, chạy lại nhiều lần không đổi kết quả. Chạy trên máy thì tự chạy file này sau khi nạp dữ liệu.

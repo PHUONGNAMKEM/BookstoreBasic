@@ -369,20 +369,10 @@
 <div class="sidebar-overlay"></div>
 
 <div class="admin-container">
-    <div class="admin-sidebar">
-        <h3>Admin Panel</h3>
-        <ul>
-            <li><a href="@Url.Action("Index", "Admin")">Dashboard</a></li>
-            <li><a href="@Url.Action("Books", "Admin")">Quản lý sách</a></li>
-            <li><a href="@Url.Action("Users", "Admin")">Quản lý người dùng</a></li>
-            <li><a href="@Url.Action("Orders", "Admin")">Quản lý đơn hàng</a></li>
-            <li><a href="@Url.Action("PhieuNhaps", "Admin")">Quản lý nhập hàng</a></li>
-            <li><a href="@Url.Action("NhaCungCaps", "Admin")">Quản lý nhà cung cấp</a></li>
-        </ul>
-    </div>
+    @Html.Partial("_AdminSidebar")
 
-    <div class="admin-main-content"
-    <h2>	Purchase Receipt List</h2>
+    <div class="admin-main-content">
+    <h2>@L["Sửa phiếu nhập"]</h2>
 
 
     <div class="create-book-form">
@@ -392,20 +382,20 @@
         @Html.HiddenFor(model => model.Id)
 
         <div class="form-group">
-        @Html.LabelFor(model => model.NhaCungCapId)
+        @Html.LabelFor(model => model.NhaCungCapId, L["Nhà cung cấp"])
         @Html.DropDownList("NhaCungCapId", null, new { @class = "form-control" })
         @Html.ValidationMessageFor(model => model.NhaCungCapId, "", new { @class = "validation-message" })
         </div>
 
         <div class="form-group">
-        @Html.LabelFor(model => model.NgayNhap)
-        @Html.TextBoxFor(model => model.NgayNhap, new { @class = "form-control", type = "date" })
+        @Html.LabelFor(model => model.NgayNhap, L["Ngày nhập"])
+        @Html.TextBoxFor(model => model.NgayNhap, "{0:yyyy-MM-dd}", new { @class = "form-control", type = "date" })
         @Html.ValidationMessageFor(model => model.NgayNhap, "", new { @class = "validation-message" })
         </div>
 
         <div class="form-actions">
-        <button type="submit" class="btn btn-primary">Lưu</button>
-        <a href="@Url.Action("PhieuNhaps", "Admin")" class="btn btn-secondary">Hủy</a>
+        <button type="submit" class="btn btn-primary">@L["Lưu"]</button>
+        <a href="@Url.Action("PhieuNhaps", "Admin")" class="btn btn-secondary">@L["Hủy"]</a>
         </div>
     }
 
