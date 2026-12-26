@@ -136,6 +136,12 @@
                     transform: translateY(-2px);
                 }
 
+        /* Điện thoại: hai nút xếp dọc, để cạnh nhau thì tràn ra ngoài màn hình */
+        @@media (max-width: 575px) {
+            .book-info .button-group { flex-direction: column; }
+                .book-info .button-group .btn { width: 100%; margin: 0; }
+        }
+
         /* Sách liên quan */
         .related-books h3 {
             font-family: var(--heading-font);
