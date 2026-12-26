@@ -16,6 +16,7 @@ namespace WebBanSach.Models
     {
         public string Username { get; set; }
         [DataType(DataType.Password)] public string Password { get; set; }
+        public string ReturnUrl { get; set; }
     }
 
     public class RegisterViewModel
@@ -32,13 +33,16 @@ namespace WebBanSach.Models
         public List<Book> PopularBooks { get; set; }
         public List<Book> SpecialOfferBooks { get; set; }
         public List<Category> Categories { get; set; }
-        public List<Book> All_Books { get; set; }
+        /// <summary>Vài cuốn đầu của từng thể loại, khoá là Id thể loại.</summary>
+        public Dictionary<int, List<Book>> BooksByCategory { get; set; }
     }
 
     public class BookDetailViewModel
     {
         public Book Book { get; set; }
         public List<Book> RelatedBooks { get; set; }
+        /// <summary>false: không tìm được sách liên quan, danh sách trên chỉ là sách bán chạy.</summary>
+        public bool IsRelated { get; set; }
         public List<RatingRow> Ratings { get; set; }
     }
 

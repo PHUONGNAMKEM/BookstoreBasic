@@ -2,14 +2,17 @@
 
 @{
     string query = ViewBag.Query;
-    ViewBag.Title = query == null ? "All Books" : "Search results";
+    int? category = ViewBag.Category;
+    var categories = (List<Category>)ViewBag.Categories;
+    ViewBag.Title = query != null ? "Search results" : categories.Find(c => c.Id == category)?.Name ?? "All Books";
 }
 
 <style>
     .book-image { width: 80%; height: 280px; object-fit: cover; display: block; margin: 0 auto; }
     .product-item { box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15); border-radius: 8px; padding: 10px; margin-bottom: 20px; }
-    .book-search { display: flex; gap: 10px; max-width: 560px; margin: 0 auto 40px; }
-        .book-search input { flex: 1; margin: 0; }
+    .book-search { display: flex; gap: 10px; max-width: 700px; margin: 0 auto 40px; }
+        .book-search input { flex: 1; margin: 0; min-width: 0; }
+        .book-search select { width: auto; margin: 0; }
         .book-search button { margin: 0; white-space: nowrap; }
 </style>
 
@@ -24,13 +27,27 @@
 
         <form method="get" action="/Book" class="book-search" role="search">
             <input type="search" name="query" value="@query" class="form-control" placeholder="@L["Search by title or author"]" />
+            <select name="category" class="form-select" aria-label="@L["Thể loại"]" onchange="this.form.submit()">
+                <option value="">@L["All Genre"]</option>
+                @foreach (var c in categories)
+                {
+                    <option value="@c.Id" selected="@(c.Id == category)">@L[c.Name]</option>
+                }
+            </select>
             <button type="submit" class="btn btn-primary">@L["Search"]</button>
         </form>
 
         @if (!Model.Any())
         {
             <p class="text-center">
-                @L["Không tìm thấy sách nào khớp với"] “@query”.
+                @if (query != null)
+                {
+                    @L["Không tìm thấy sách nào khớp với"] @:“@query”.
+                }
+                else
+                {
+                    @L["Hiện tại chưa có sách."]
+                }
                 <a href="/Book">@L["Xem tất cả sách"]</a>
             </p>
         }
@@ -46,12 +63,12 @@
             <div class="text-center">
                 @if (ViewBag.Page > 1)
                 {
-                    <a class="btn btn-light" href="@Url.Action("Index", "Book", new { query, page = ViewBag.Page - 1 })">«</a>
+                    <a class="btn btn-light" href="@Url.Action("Index", "Book", new { query, category, page = ViewBag.Page - 1 })">«</a>
                 }
                 <span class="mx-2">@ViewBag.Page</span>
                 @if (ViewBag.HasNext)
                 {
-                    <a class="btn btn-light" href="@Url.Action("Index", "Book", new { query, page = ViewBag.Page + 1 })">»</a>
+                    <a class="btn btn-light" href="@Url.Action("Index", "Book", new { query, category, page = ViewBag.Page + 1 })">»</a>
                 }
             </div>
         }

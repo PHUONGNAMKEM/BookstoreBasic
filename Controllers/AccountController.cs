@@ -18,6 +18,7 @@ namespace WebBanSach.Controllers
             else if (string.IsNullOrWhiteSpace(model.Fullname)) loi = lang["Vui lòng nhập họ tên."];
             else if (string.IsNullOrEmpty(model.Email)) loi = lang["Vui lòng nhập email."];
             else if (!new System.ComponentModel.DataAnnotations.EmailAddressAttribute().IsValid(model.Email)) loi = lang["Email không đúng định dạng."];
+            else if (model.Username.Length > 50 || model.Fullname.Length > 100 || model.Email.Length > 100) loi = lang["Thông tin nhập quá dài."];
             else if (string.IsNullOrEmpty(model.Password)) loi = lang["Vui lòng nhập mật khẩu."];
             else if (model.Password.Length < 6) loi = lang["Mật khẩu phải từ 6 ký tự trở lên."];
             if (loi == null)
@@ -35,7 +36,7 @@ namespace WebBanSach.Controllers
             return View(model);
         }
 
-        public ActionResult Login() => View();
+        public ActionResult Login(string returnUrl) => View(new LoginViewModel { ReturnUrl = returnUrl });
 
         [HttpPost]
         public async Task<ActionResult> Login(LoginViewModel model)
@@ -52,6 +53,8 @@ namespace WebBanSach.Controllers
                 TempData["LoginMessage"] = lang["Tên đăng nhập hoặc mật khẩu không đúng."];
                 return View(model);
             }
+            // Quay lại trang khách đang mở dở trước khi bị yêu cầu đăng nhập
+            if (Url.IsLocalUrl(model.ReturnUrl)) return Redirect(model.ReturnUrl);
             return user.Role == "Admin" ? RedirectToAction("Index", "Admin") : RedirectToAction("Index", "Cart");
         }
 

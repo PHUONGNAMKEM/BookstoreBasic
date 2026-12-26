@@ -315,6 +315,10 @@
         <div class="create-book-form">
             <form action="@Url.Action("Delete", "Admin")" method="post">
                 @Html.AntiForgeryToken()
+                @if (TempData["ErrorMessage"] != null)
+                {
+                    <div class="alert alert-danger">@TempData["ErrorMessage"]</div>
+                }
                                 <input type="hidden" name="id" value="@Model.Id" />
                 <h2 style="text-align:center">@L["Xác nhận xóa người dùng này?"]</h2>
 

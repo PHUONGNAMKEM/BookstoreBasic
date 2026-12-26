@@ -38,6 +38,9 @@
         object-fit: cover;
     }
 
+    .cart-table form { margin: 0; }
+    .cart-quantity { width: 80px; margin: 0 auto !important; text-align: center; }
+
     .btn-remove {
         color: #dc3545;
         text-decoration: none;
@@ -66,9 +69,21 @@
         color: #666;
     }
 
+    /* Điện thoại: thu gọn để thấy đủ cả cột cuối */
+    @@media (max-width: 600px) {
+        .cart-table th, .cart-table td { padding: 8px 4px; font-size: 13px; line-height: 1.4; }
+        .cart-image { width: 40px; }
+        .cart-quantity { width: 58px; padding: 4px; }
+        .btn-remove { margin: 0 8px 0 0; }
+    }
+
 </style>
 
 <div class="container py-4">
+    @if (TempData["CartMessage"] != null)
+    {
+        <div class="alert alert-warning">@TempData["CartMessage"]</div>
+    }
 
 
     @if (!Model.Any())
@@ -83,6 +98,7 @@
     }
     else
     {
+        <div class="table-responsive">
         <table class="table cart-table">
             <thead>
                 <tr>
@@ -99,11 +115,17 @@
                 {
                     <tr>
                         <td>
-                            <a href="@Url.Action("Detail", "Book", new {id=item.BookId})"><img src="@item.ImageUrl" alt="@item.Title" onerror="this.onerror=null;this.src='/Asset/images/DefaultBook.png';" class="cart-image" /></a>
+                            <a href="@Url.Action("Detail", "Book", new {id=item.BookId})"><img src="@item.ImageUrl" alt="@item.Title" onerror="this.onerror=null;this.src='/Asset/images/DefaultBook.png';" onload="if(this.naturalWidth < 50){this.src='/Asset/images/DefaultBook.png';}" class="cart-image" /></a>
                         </td>
                         <td>@item.Title</td>
                         <td>@L.Money(item.Price)</td>
-                        <td>@item.Quantity</td>
+                        <td>
+                            <form method="get" action="/Cart/UpdateQuantity">
+                                <input type="hidden" name="id" value="@item.BookId" />
+                                <input type="number" name="quantity" value="@item.Quantity" min="1" max="999" required class="form-control cart-quantity"
+                                       aria-label="@L["Quantity"]" onchange="if (this.reportValidity()) this.form.submit()" />
+                            </form>
+                        </td>
                         <td>@L.Money(item.Price * item.Quantity)</td>
                         <td>
                             <a href="@Url.Action("Remove", "Cart", new { id = item.BookId })" class="btn-remove">
@@ -114,6 +136,7 @@
                 }
             </tbody>
         </table>
+        </div>
 
         <div class="cart-summary">
             @L["Total"]: @L.Money(Model.Sum(x => x.Price * x.Quantity))

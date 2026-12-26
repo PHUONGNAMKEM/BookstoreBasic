@@ -80,8 +80,9 @@
             <span class="message">@TempData["LoginMessage"]</span>
         </div>
     }
-    @using (Html.BeginForm())
+    @using (Html.BeginForm("Login", "Account"))
     {
+        <input type="hidden" name="ReturnUrl" value="@Model?.ReturnUrl" />
         <div class="form-group">
             @Html.LabelFor(m => m.Username, L["Username"])
             @Html.TextBoxFor(m => m.Username, new { @class = "form-control", placeholder = L["Enter your username"] })

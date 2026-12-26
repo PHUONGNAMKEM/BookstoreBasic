@@ -24,7 +24,8 @@
   const hamburger = document.querySelector(".hamburger");
   const navMenu = document.querySelector(".menu-list");
 
-  hamburger.addEventListener("click", mobileMenu);
+  // Trang quản lý không có menu này
+  if (hamburger) hamburger.addEventListener("click", mobileMenu);
 
   function mobileMenu() {
       hamburger.classList.toggle("active");
@@ -33,7 +34,7 @@
 
   const navLink = document.querySelectorAll(".nav-link");
 
-  navLink.forEach(n => n.addEventListener("click", closeMenu));
+  if (hamburger) navLink.forEach(n => n.addEventListener("click", closeMenu));
 
   function closeMenu() {
       hamburger.classList.remove("active");

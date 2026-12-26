@@ -10,17 +10,20 @@ namespace WebBanSach.Controllers
 {
     public class BookController(ApplicationDbContext db, UserManager<ApplicationUser> users) : Controller
     {
-        /// <summary>Danh sách sách. Có query thì tìm theo tên sách hoặc tác giả.</summary>
-        public ActionResult Index(string query, int page = 1)
+        /// <summary>Danh sách sách, lọc theo tên sách, tác giả (query) và thể loại (category).</summary>
+        public ActionResult Index(string query, int? category, int page = 1)
         {
             const int size = 40; // bản gốc in cả bảng sách ra một trang
             page = Math.Clamp(page, 1, 100_000);
             query = string.IsNullOrWhiteSpace(query) ? null : query.Trim();
             var books = db.Books.AsNoTracking();
             if (query != null) books = books.Where(b => b.Title.Contains(query) || b.Author.Contains(query));
+            if (category != null) books = books.Where(b => b.CategoryId == category);
             // Lấy dư một cuốn để biết còn trang sau hay không
             var list = books.OrderBy(b => b.Id).Skip((page - 1) * size).Take(size + 1).ToList();
             ViewBag.Query = query;
+            ViewBag.Category = category;
+            ViewBag.Categories = db.Categories.AsNoTracking().OrderBy(c => c.Id).ToList();
             ViewBag.Page = page;
             ViewBag.HasNext = list.Count > size;
             return View(list.Take(size).ToList());
@@ -38,6 +41,18 @@ namespace WebBanSach.Controllers
                 .GroupBy(d => d.OrderId).Select(g => g.Select(d => d.BookId).Distinct().ToList()).ToList();
             var relatedIds = Apriori.GetRelatedBookIds(id, Apriori.FindFrequentItemsets(transactions, 0.2, maxSize: 2));
 
+            var related = db.Books.AsNoTracking().Where(b => relatedIds.Contains(b.Id)).Take(4).ToList();
+            // Chưa đủ thì thêm sách cùng tác giả, rồi cùng thể loại (trừ Other, vì đủ thứ sách nằm trong đó)
+            void Them(IQueryable<Book> more)
+            {
+                var have = related.Select(b => b.Id).Append(id).ToList();
+                if (related.Count < 4) related.AddRange(more.AsNoTracking().Where(b => !have.Contains(b.Id)).OrderBy(b => b.Id).Take(4 - related.Count).ToList());
+            }
+            if (!string.IsNullOrWhiteSpace(book.Author)) Them(db.Books.Where(b => b.Author == book.Author));
+            if (book.Category.Name != "Other") Them(db.Books.Where(b => b.CategoryId == book.CategoryId));
+            var isRelated = related.Count > 0;
+            if (!isRelated) related = db.GetBestSellers(5).Where(b => b.Id != id).Take(4).ToList();
+
             var ratings = db.Ratings.AsNoTracking().Where(x => x.ISBN == book.ISBN && x.ISBN != null)
                 .OrderByDescending(x => x.Id).Take(100).ToList();
             var raters = ratings.Select(r => r.UserID).Distinct().ToList();
@@ -49,7 +64,8 @@ namespace WebBanSach.Controllers
             return View(new BookDetailViewModel
             {
                 Book = book,
-                RelatedBooks = db.Books.AsNoTracking().Where(b => relatedIds.Contains(b.Id)).Take(5).ToList(),
+                RelatedBooks = related,
+                IsRelated = isRelated,
                 Ratings = ratings
             });
         }
@@ -64,7 +80,7 @@ namespace WebBanSach.Controllers
                 // Lấy người đánh giá từ phiên đăng nhập, không tin mã gửi lên từ form
                 UserID = db.GetCustomerId(users.GetUserId(User)).ToString(),
                 ISBN = isbn,
-                BookRating = Math.Clamp(bookRating, 0, 10),
+                BookRating = Math.Clamp(bookRating, 1, 10),
                 Comment = comment.Length > 1000 ? comment[..1000] : comment,
                 DateCreated = DateTime.Now
             });

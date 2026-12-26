@@ -50,10 +50,18 @@ namespace WebBanSach.Controllers
         [HttpPost, ValidateAntiForgeryToken]
         public ActionResult Create_book(Book book, IFormFile imageFile)
         {
+            KiemTraSach(book);
             if (ModelState.IsValid && LuuAnh(imageFile, out var url))
             {
-                book.ImageUrl = url;
-                db.Books.Add(book);
+                var moi = new Book
+                {
+                    Title = book.Title, Author = book.Author, Description = book.Description, Price = book.Price,
+                    Stock = book.Stock, CategoryId = book.CategoryId,
+                    ImageUrl = url ?? "/Asset/images/DefaultBook.png"
+                };
+                db.Books.Add(moi);
+                db.SaveChanges();
+                moi.ISBN = "BOOK-" + moi.Id; // đánh giá của khách nối với sách qua mã này
                 db.SaveChanges();
                 return RedirectToAction("Books");
             }
@@ -74,12 +82,14 @@ namespace WebBanSach.Controllers
         {
             var existing = db.Books.Find(book.Id);
             if (existing == null) return RedirectToAction("Books");
+            KiemTraSach(book);
             if (ModelState.IsValid && LuuAnh(imageFile, out var url))
             {
                 existing.Title = book.Title;
                 existing.Description = book.Description;
                 existing.Author = book.Author;
                 existing.Price = book.Price;
+                existing.Stock = book.Stock;
                 existing.CategoryId = book.CategoryId;
                 var old = existing.ImageUrl;
                 if (url != null) existing.ImageUrl = url;
@@ -145,6 +155,11 @@ namespace WebBanSach.Controllers
         {
             var user = await users.FindByIdAsync(id ?? "");
             if (user == null) return NotFound();
+            if (user.Id == users.GetUserId(User) && role != "Admin")
+            {
+                ModelState.AddModelError("Role", lang["Không thể tự bỏ quyền quản lý của chính mình."]);
+                return View(user);
+            }
             user.UserName = userName;
             user.FullName = fullName;
             user.Email = email;
@@ -168,6 +183,11 @@ namespace WebBanSach.Controllers
         [HttpPost, ActionName("Delete"), ValidateAntiForgeryToken]
         public ActionResult Delete_user_confirmed(string id)
         {
+            if (id == users.GetUserId(User))
+            {
+                TempData["ErrorMessage"] = lang["Không thể xoá tài khoản đang đăng nhập."];
+                return RedirectToAction("Delete_user", new { id });
+            }
             db.UserMaps.Where(m => m.AppUserId == id).ExecuteDelete();
             db.Users.Where(u => u.Id == id).ExecuteDelete();
             return RedirectToAction("Users");
@@ -199,10 +219,19 @@ namespace WebBanSach.Controllers
             if (!ModelState.IsValid) return View(order);
             var existing = db.Orders.Find(order.Id);
             if (existing == null) return NotFound();
+            if (existing.Status == "2" && order.Status != "2")
+            {
+                ModelState.AddModelError("Status", lang["Đơn đã huỷ thì không mở lại được."]);
+                return View(order);
+            }
+            var huy = existing.Status != "2" && order.Status == "2";
+            using var tran = db.Database.BeginTransaction();
             existing.UserId = order.UserId;
             existing.OrderDate = order.OrderDate;
             existing.Status = order.Status;
             db.SaveChanges();
+            if (huy) db.ReturnStock(existing.Id);
+            tran.Commit();
             return RedirectToAction("Orders");
         }
 
@@ -215,7 +244,10 @@ namespace WebBanSach.Controllers
         [HttpPost, ActionName("Delete_order"), ValidateAntiForgeryToken]
         public ActionResult Delete_order_confirned(int id)
         {
+            using var tran = db.Database.BeginTransaction();
+            if (db.Orders.Any(o => o.Id == id && o.Status == "0")) db.ReturnStock(id); // đơn chưa giao thì trả sách về kho
             db.Orders.Where(o => o.Id == id).ExecuteDelete(); // database tự xoá chi tiết đơn
+            tran.Commit();
             return RedirectToAction("Orders");
         }
 
@@ -223,8 +255,11 @@ namespace WebBanSach.Controllers
         {
             var order = db.Orders.Find(id);
             if (order == null) return NotFound();
-            order.Status = "1";
-            db.SaveChanges();
+            if (order.Status == "0")
+            {
+                order.Status = "1";
+                db.SaveChanges();
+            }
             return RedirectToAction("Orders");
         }
 
@@ -247,6 +282,7 @@ namespace WebBanSach.Controllers
         [HttpPost, ValidateAntiForgeryToken]
         public ActionResult CreatePhieuNhap(PhieuNhap phieuNhap)
         {
+            KiemTraPhieuNhap(phieuNhap);
             if (ModelState.IsValid)
             {
                 var phieu = new PhieuNhap { NgayNhap = phieuNhap.NgayNhap, NhaCungCapId = phieuNhap.NhaCungCapId };
@@ -269,6 +305,7 @@ namespace WebBanSach.Controllers
         [HttpPost, ValidateAntiForgeryToken]
         public ActionResult EditPhieuNhap(PhieuNhap phieuNhap)
         {
+            KiemTraPhieuNhap(phieuNhap);
             if (ModelState.IsValid)
             {
                 var phieu = db.PhieuNhaps.Find(phieuNhap.Id);
@@ -300,6 +337,7 @@ namespace WebBanSach.Controllers
 
         public ActionResult AddChiTietPhieuNhap(int phieuNhapId)
         {
+            if (!db.PhieuNhaps.Any(p => p.Id == phieuNhapId)) return NotFound();
             ViewBag.PhieuNhapId = phieuNhapId;
             return View(new ChiTietPhieuNhap { PhieuNhapId = phieuNhapId });
         }
@@ -307,13 +345,20 @@ namespace WebBanSach.Controllers
         [HttpPost, ValidateAntiForgeryToken]
         public ActionResult AddChiTietPhieuNhap(ChiTietPhieuNhap ct)
         {
-            if (ModelState.IsValid && db.Books.Any(b => b.Id == ct.BookId) && db.PhieuNhaps.Any(p => p.Id == ct.PhieuNhapId))
+            if (!db.PhieuNhaps.Any(p => p.Id == ct.PhieuNhapId)) return NotFound();
+            if (!db.Books.Any(b => b.Id == ct.BookId)) Loi("BookId", lang["Vui lòng chọn sách."]);
+            if (ct.SoLuong is < 1 or > 100_000) Loi("SoLuong", lang["Số lượng phải từ 1 trở lên."]);
+            if (ct.DonGiaNhap is < 0 or > MaxPrice || CoLoi("DonGiaNhap")) Loi("DonGiaNhap", lang["Giá không hợp lệ."]);
+            if (ModelState.IsValid)
             {
+                using var tran = db.Database.BeginTransaction();
                 db.ChiTietPhieuNhaps.Add(new ChiTietPhieuNhap
                 {
                     PhieuNhapId = ct.PhieuNhapId, BookId = ct.BookId, SoLuong = ct.SoLuong, DonGiaNhap = ct.DonGiaNhap
                 });
                 db.SaveChanges();
+                db.AddStock(ct.BookId, ct.SoLuong);
+                tran.Commit();
                 TempData["SuccessMessage"] = lang["Đã thêm chi tiết cho phiếu nhập."];
                 return RedirectToAction("AddChiTietPhieuNhap", new { phieuNhapId = ct.PhieuNhapId });
             }
@@ -329,6 +374,7 @@ namespace WebBanSach.Controllers
         [HttpPost, ValidateAntiForgeryToken]
         public ActionResult CreateNhaCungCap(NhaCungCap ncc)
         {
+            KiemTraNhaCungCap(ncc);
             if (!ModelState.IsValid) return View(ncc);
             db.NhaCungCaps.Add(new NhaCungCap { TenNhaCungCap = ncc.TenNhaCungCap, DiaChi = ncc.DiaChi, SoDienThoai = ncc.SoDienThoai });
             db.SaveChanges();
@@ -344,6 +390,7 @@ namespace WebBanSach.Controllers
         [HttpPost, ValidateAntiForgeryToken]
         public ActionResult EditNhaCungCap(NhaCungCap ncc)
         {
+            KiemTraNhaCungCap(ncc);
             if (!ModelState.IsValid) return View(ncc);
             var existing = db.NhaCungCaps.Find(ncc.Id);
             if (existing == null) return NotFound();
@@ -368,6 +415,37 @@ namespace WebBanSach.Controllers
         }
 
         // ===== Dùng chung =====
+        private const decimal MaxPrice = 1_000_000_000;
+
+        /// <summary>Thay thông báo mặc định (tiếng Anh) của một ô bằng thông báo theo ngôn ngữ đang chọn.</summary>
+        private void Loi(string key, string text)
+        {
+            if (ModelState.TryGetValue(key, out var o)) o.Errors.Clear();
+            ModelState.AddModelError(key, text);
+        }
+
+        private bool CoLoi(string key) => ModelState.TryGetValue(key, out var o) && o.Errors.Count > 0;
+
+        private void KiemTraSach(Book book)
+        {
+            if (string.IsNullOrWhiteSpace(book.Title) || book.Title.Length > 400) Loi("Title", lang["Tiêu đề phải có từ 1 đến 400 ký tự."]);
+            if (book.Author?.Length > 200) Loi("Author", lang["Tên tác giả tối đa 200 ký tự."]);
+            if (book.Price is < 0 or > MaxPrice || CoLoi("Price")) Loi("Price", lang["Giá không hợp lệ."]);
+            if (book.Stock < 0 || CoLoi("Stock")) Loi("Stock", lang["Số lượng không hợp lệ."]);
+            if (!db.Categories.Any(c => c.Id == book.CategoryId)) Loi("CategoryId", lang["Vui lòng chọn thể loại."]);
+        }
+
+        private void KiemTraPhieuNhap(PhieuNhap phieu)
+        {
+            if (!db.NhaCungCaps.Any(n => n.Id == phieu.NhaCungCapId)) Loi("NhaCungCapId", lang["Vui lòng chọn nhà cung cấp."]);
+            if (phieu.NgayNhap.Year < 1900 || CoLoi("NgayNhap")) Loi("NgayNhap", lang["Ngày không hợp lệ."]);
+        }
+
+        private void KiemTraNhaCungCap(NhaCungCap ncc)
+        {
+            if (string.IsNullOrWhiteSpace(ncc.TenNhaCungCap)) Loi("TenNhaCungCap", lang["Vui lòng nhập tên nhà cung cấp."]);
+        }
+
         private void DanhSachTheLoai(int? chon = null) =>
             ViewBag.CategoryId = new SelectList(db.Categories.AsNoTracking().ToList().Select(c => new { c.Id, Name = lang[c.Name] }), "Id", "Name", chon);
 

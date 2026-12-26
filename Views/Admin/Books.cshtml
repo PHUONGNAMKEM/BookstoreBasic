@@ -53,7 +53,7 @@
                     }
 
     .admin-main-content {
-        flex: 1;
+        flex: 1; min-width: 0;
         padding: 30px;
         background-color: #f1f3f5;
     }
@@ -360,6 +360,7 @@
                     <th>@L["Mô tả"]</th>
                     <th>@L["Tác giả"]</th>
                     <th>@L["Giá"]</th>
+                    <th>@L["Kho"]</th>
                     <th>@L["Thể loại"]</th>
                     <th style="text-align:center">@L["Chức năng"]</th>
                 </tr>
@@ -379,6 +380,7 @@
                         <td>@L[book.Description]</td>
                         <td>@book.Author</td>
                         <td class="price">@L.Money(book.Price)</td>
+                        <td>@book.Stock</td>
                         <td>@L[book.Category.Name]</td>
                         <td style="text-align:center">
                             <a style="margin-right:10px" href="@Url.Action("Delete_book", "Admin", new {id=book.Id})">

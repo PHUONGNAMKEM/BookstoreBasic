@@ -10,20 +10,22 @@ namespace WebBanSach.Controllers
     {
         public ActionResult Index() => View(HttpContext.Session.GetCart());
 
-        public ActionResult MuaNgay(int id) => Them(id) == null ? NotFound() : RedirectToAction("Index");
+        public ActionResult MuaNgay(int id)
+        {
+            if (!Them(id, out var loi)) TempData["CartMessage"] = loi;
+            return RedirectToAction("Index");
+        }
 
         public ActionResult AddToCart(int id)
         {
-            var book = Them(id);
-            if (book == null) return Json(new { success = false, message = lang["Sách không tồn tại."] });
+            if (!Them(id, out var loi)) return Json(new { success = false, message = loi });
             var cart = HttpContext.Session.GetCart();
             return Json(new
             {
                 success = true,
                 message = lang["Sản phẩm đã được thêm vào giỏ hàng."],
                 totalQuantity = cart.Sum(c => c.Quantity),
-                totalPrice = cart.Sum(c => c.Price * c.Quantity),
-                soldCount = book.Stock
+                totalPrice = cart.Sum(c => c.Price * c.Quantity)
             });
         }
 
@@ -41,7 +43,9 @@ namespace WebBanSach.Controllers
             var item = cart.FirstOrDefault(x => x.BookId == id);
             if (item != null && quantity is >= 1 and <= 999)
             {
-                item.Quantity = quantity;
+                var stock = db.Books.Where(b => b.Id == id).Select(b => b.Stock).FirstOrDefault();
+                if (quantity > stock) TempData["CartMessage"] = HetHang(item.Title, stock);
+                item.Quantity = Math.Clamp(quantity, 1, Math.Max(1, stock));
                 HttpContext.Session.SaveCart(cart);
             }
             return RedirectToAction("Index");
@@ -53,16 +57,21 @@ namespace WebBanSach.Controllers
             return RedirectToAction("Index");
         }
 
-        private Book Them(int id)
+        private string HetHang(string title, int stock) =>
+            stock > 0 ? $"{title}: {lang["số sách còn lại trong kho là"]} {stock}." : $"{title}: {lang["đã hết hàng."]}";
+
+        private bool Them(int id, out string loi)
         {
+            loi = null;
             var book = db.Books.Find(id);
-            if (book == null) return null;
+            if (book == null) { loi = lang["Sách không tồn tại."]; return false; }
             var cart = HttpContext.Session.GetCart();
             var item = cart.FirstOrDefault(c => c.BookId == id);
+            if ((item?.Quantity ?? 0) >= book.Stock) { loi = HetHang(book.Title, book.Stock); return false; }
             if (item != null) item.Quantity++;
             else cart.Add(new CartItem { BookId = book.Id, Title = book.Title, Price = book.Price, Quantity = 1, ImageUrl = book.ImageUrl });
             HttpContext.Session.SaveCart(cart);
-            return book;
+            return true;
         }
     }
 }

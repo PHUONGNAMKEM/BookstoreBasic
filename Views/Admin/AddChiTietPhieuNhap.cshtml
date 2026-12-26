@@ -333,16 +333,19 @@
             <div class="mb-3">
                 @Html.Label("BookId", L["Select Book"], new { @class = "form-label" })
                 <select id="BookId" name="BookId" class="form-select"></select>
+                @Html.ValidationMessageFor(m => m.BookId, "", new { @class = "validation-message" })
             </div>
 
             <div class="mb-3">
                 @Html.LabelFor(m => m.SoLuong, L["Quantity"], new { @class = "form-label" })
                 @Html.TextBoxFor(m => m.SoLuong, new { @class = "form-control", type = "number", min = "1" })
+                @Html.ValidationMessageFor(m => m.SoLuong, "", new { @class = "validation-message" })
             </div>
 
             <div class="mb-3">
                 @Html.LabelFor(m => m.DonGiaNhap, L["Import Price"], new { @class = "form-label" })
-                @Html.TextBoxFor(m => m.DonGiaNhap, new { @class = "form-control", type = "number", step = "0.01" })
+                @Html.TextBoxFor(m => m.DonGiaNhap, new { @class = "form-control", type = "number", step = "1", min = "0" })
+                @Html.ValidationMessageFor(m => m.DonGiaNhap, "", new { @class = "validation-message" })
             </div>
 
                         <div class="form-actions d-flex justify-content-end gap-2">

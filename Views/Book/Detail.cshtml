@@ -440,7 +440,7 @@
             <div class="row">
                 <div class="col-md-5">
                     <div class="book-image-container">
-                        <img src="@Model.Book.ImageUrl" alt="@Model.Book.Title" onerror="this.onerror=null;this.src='/Asset/images/DefaultBook.png';" />
+                        <img src="@Model.Book.ImageUrl" alt="@Model.Book.Title" onerror="this.onerror=null;this.src='/Asset/images/DefaultBook.png';" onload="if(this.naturalWidth < 50){this.src='/Asset/images/DefaultBook.png';}" />
                     </div>
                 </div>
                 <div class="col-md-7">
@@ -449,8 +449,8 @@
                         <p><strong>@L["Tác giả:"]</strong> @Model.Book.Author</p>
                         <p><strong>@L["Thể loại:"]</strong> @L[Model.Book.Category.Name]</p>
                         <p class="price"> @L.Money(Model.Book.Price) </p>
-                        <p><strong>@L["Mô tả:"]</strong> @L[Model.Book.Description]</p>
-                        <p><strong>@L["Kho:"]</strong> @Model.Book.Stock</p>
+                        <p><strong>@L["Mô tả:"]</strong> @(string.IsNullOrWhiteSpace(Model.Book.Description) ? L["Chưa có mô tả."] : L[Model.Book.Description])</p>
+                        <p><strong>@L["Kho:"]</strong> @(Model.Book.Stock > 0 ? Model.Book.Stock.ToString() : L["Hết hàng"])</p>
                         <div class="button-group">
                             <a href="#" class="btn btn-add-to-cart add-to-cart-btn" data-id="@Model.Book.Id">
                                 <i class="fas fa-shopping-cart"></i> @L["Thêm vào giỏ hàng"]
@@ -465,7 +465,7 @@
 
             <!-- Sách liên quan -->
             <div class="related-books">
-                <h3>@L["Sách liên quan"]</h3>
+                <h3>@L[Model.IsRelated ? "Sách liên quan" : "Có thể bạn cũng thích"]</h3>
                 @if (Model.RelatedBooks.Any())
                 {
                     <div class="row">
@@ -623,6 +623,12 @@
                         $(this).addClass('filled');
                     }
                 });
+            });
+
+            $('.review-form form').on('submit', function (e) {
+                if (parseFloat($('input[name="BookRating"]').val()) > 0) return;
+                e.preventDefault();
+                Swal.fire({ icon: 'info', text: @Json.Serialize(L["Bạn chọn số sao trước nhé."]) });
             });
 
             // Khôi phục trạng thái khi rời chuột

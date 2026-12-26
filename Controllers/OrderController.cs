@@ -20,6 +20,22 @@ namespace WebBanSach.Controllers
         {
             var cart = HttpContext.Session.GetCart();
             if (cart.Count == 0) return RedirectToAction("Index", "Cart");
+
+            // Trừ kho và tạo đơn cùng lúc. Có cuốn không đủ thì huỷ hết, báo khách sửa giỏ hàng.
+            using var tran = db.Database.BeginTransaction();
+            foreach (var item in cart.OrderBy(x => x.BookId).ToList())
+            {
+                if (db.TakeStock(item.BookId, item.Quantity)) continue;
+                tran.Rollback();
+                var stock = db.Books.Where(b => b.Id == item.BookId).Select(b => b.Stock).FirstOrDefault();
+                if (stock > 0) item.Quantity = stock;
+                else cart.Remove(item);
+                HttpContext.Session.SaveCart(cart);
+                TempData["CartMessage"] = stock > 0
+                    ? $"{item.Title}: {lang["số sách còn lại trong kho là"]} {stock}. {lang["Giỏ hàng đã được cập nhật."]}"
+                    : $"{item.Title}: {lang["đã hết hàng."]} {lang["Giỏ hàng đã được cập nhật."]}";
+                return RedirectToAction("Index", "Cart");
+            }
             db.Orders.Add(new Order
             {
                 UserId = db.GetCustomerId(users.GetUserId(User)),
@@ -28,6 +44,7 @@ namespace WebBanSach.Controllers
                 OrderDetails = cart.Select(x => new OrderDetail { BookId = x.BookId, Quantity = x.Quantity, UnitPrice = x.Price }).ToList()
             });
             db.SaveChanges();
+            tran.Commit();
             HttpContext.Session.SaveCart(null);
             return RedirectToAction("ThankYou");
         }
@@ -45,11 +62,14 @@ namespace WebBanSach.Controllers
         {
             var customer = db.GetCustomerId(users.GetUserId(User));
             // Chỉ huỷ được đơn của chính mình
-            var order = db.Orders.FirstOrDefault(x => x.Id == id && x.UserId == customer);
-            if (order == null) return Json(new { success = false, message = lang["Đơn hàng không tồn tại."] });
-            if (order.Status == "1") return Json(new { success = false, message = lang["Đơn hàng đã được xử lý, không thể hủy."] });
-            order.Status = "2";
-            db.SaveChanges();
+            var mine = db.Orders.Where(x => x.Id == id && x.UserId == customer);
+            if (!mine.Any()) return Json(new { success = false, message = lang["Đơn hàng không tồn tại."] });
+            using var tran = db.Database.BeginTransaction();
+            // Kiểm tra trạng thái ngay trong câu cập nhật, để bấm hai lần không trả kho hai lần
+            if (mine.Where(x => x.Status == "0").ExecuteUpdate(s => s.SetProperty(x => x.Status, "2")) == 0)
+                return Json(new { success = false, message = lang["Đơn hàng đã được xử lý, không thể hủy."] });
+            db.ReturnStock(id);
+            tran.Commit();
             return Json(new { success = true, message = lang["Đã hủy đơn hàng thành công."] });
         }
     }

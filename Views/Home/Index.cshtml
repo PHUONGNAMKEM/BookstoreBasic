@@ -192,11 +192,12 @@
             {
                 <div id="category-@category.Id" data-tab-content>
                     <div class="row">
-                        @foreach (var book in Model.All_Books.Take(100).Where(b => b.CategoryId == category.Id))
+                        @foreach (var book in Model.BooksByCategory[category.Id])
                         {
                             @Html.Partial("_BookItemPartial", book)
                         }
                     </div>
+                    <div class="text-center"><a href="/Book?category=@category.Id" class="btn btn-light">@L["Xem tất cả"] »</a></div>
                 </div>
             }
         </div>
@@ -220,7 +221,9 @@
 
                     <div class="col-md-6">
                         <figure class="products-thumb">
-                            <img src="@best.ImageUrl" alt="@best.Title" class="single-image">
+                            <img src="@best.ImageUrl" alt="@best.Title" class="single-image"
+                                 onerror="this.onerror=null;this.src='/Asset/images/DefaultBook.png';"
+                                 onload="if(this.naturalWidth < 50){this.src='/Asset/images/DefaultBook.png';}">
                         </figure>
                     </div>
 

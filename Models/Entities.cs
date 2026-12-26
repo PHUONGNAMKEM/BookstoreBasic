@@ -127,6 +127,7 @@ namespace WebBanSach.Models
                 e.Property(x => x.ImageUrl).HasMaxLength(400);
                 e.HasIndex(x => x.ISBN);
                 e.HasIndex(x => x.Stock);
+                e.HasIndex(x => x.Author);
             });
             b.Entity<RatingRow>().ToTable("RatingRows").HasIndex(x => x.ISBN);
             // Xoá sách đang có trong đơn hàng thì database chặn lại

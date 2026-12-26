@@ -71,6 +71,9 @@ app.UseStaticFiles();
 var uploads = app.Configuration["Uploads:Path"];
 if (!string.IsNullOrEmpty(uploads))
     app.UseStaticFiles(new StaticFileOptions { FileProvider = new PhysicalFileProvider(uploads), RequestPath = "/uploads" });
+// Trang không có, yêu cầu sai: hiện trang báo lỗi có menu thay vì trang trắng. Không áp dụng cho API, ảnh, AJAX.
+app.UseWhen(c => c.Request.Headers.Accept.ToString().Contains("text/html") && !c.Request.Path.StartsWithSegments("/api"),
+    branch => branch.UseStatusCodePagesWithReExecute("/Home/Loi"));
 app.UseRouting();
 app.UseAuthentication();
 app.UseAuthorization();

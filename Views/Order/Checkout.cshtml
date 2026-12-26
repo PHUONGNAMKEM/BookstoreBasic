@@ -54,6 +54,12 @@
         font-size: 20px;
         color: #666;
     }
+    /* Điện thoại: thu gọn để thấy đủ cả cột cuối */
+    @@media (max-width: 600px) {
+        .cart-table th, .cart-table td { padding: 8px 4px; font-size: 13px; line-height: 1.4; }
+        .cart-image { width: 40px; }
+    }
+
 </style>
 
 <div class="container py-4">
@@ -65,6 +71,7 @@
     }
     else
     {
+        <div class="table-responsive">
         <table class="table cart-table">
             <thead>
                 <tr>
@@ -80,7 +87,7 @@
                 {
                     <tr>
                         <td>
-                            <img src="@item.ImageUrl" alt="@item.Title" onerror="this.onerror=null;this.src='/Asset/images/DefaultBook.png';" class="cart-image" />
+                            <img src="@item.ImageUrl" alt="@item.Title" onerror="this.onerror=null;this.src='/Asset/images/DefaultBook.png';" onload="if(this.naturalWidth < 50){this.src='/Asset/images/DefaultBook.png';}" class="cart-image" />
                         </td>
                         <td>@item.Title</td>
                         <td>@L.Money(item.Price)</td>
@@ -90,6 +97,7 @@
                 }
             </tbody>
         </table>
+        </div>
 
         <div class="cart-summary">
             @L["Total"]: @L.Money(Model.Sum(x => x.Price * x.Quantity))
