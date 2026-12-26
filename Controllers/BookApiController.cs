@@ -3,11 +3,12 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using WebBanSach.Models;
+using WebBanSach.Services;
 
 namespace WebBanSach.Controllers
 {
     [ApiController, Route("api/book")]
-    public class BookApiController(ApplicationDbContext db, Lang lang) : ControllerBase
+    public class BookApiController(ApplicationDbContext db, Lang lang, BookSuggest suggest) : ControllerBase
     {
         private const int Size = 100; // mỗi lần trả tối đa 100 cuốn, dùng ?page= để lấy tiếp
 
@@ -26,6 +27,22 @@ namespace WebBanSach.Controllers
         {
             if (string.IsNullOrWhiteSpace(query)) return BadRequest(lang["Vui lòng nhập từ khóa tìm kiếm."]);
             return Ok(Page(db.Books.Where(b => EF.Functions.Collate(b.Title, ApplicationDbContext.NoAccent).Contains(query) || EF.Functions.Collate(b.Author, ApplicationDbContext.NoAccent).Contains(query)), page));
+        }
+
+        /// <summary>Vài cuốn khớp nhất để hiện ngay dưới ô tìm kiếm, kèm tổng số cuốn khớp.</summary>
+        [HttpGet("suggest")]
+        public IActionResult Suggest(string query, int? category)
+        {
+            var (ids, total) = suggest.Find(query, category);
+            if (ids.Count == 0) return Ok(new { Total = 0, Books = Array.Empty<object>() });
+            var books = db.Books.AsNoTracking().Where(b => ids.Contains(b.Id))
+                .Select(b => new { b.Id, b.Title, b.Author, b.Price, b.ImageUrl }).ToList();
+            return Ok(new
+            {
+                Total = total,
+                Books = books.OrderBy(b => ids.IndexOf(b.Id))
+                    .Select(b => new { b.Id, b.Title, b.Author, Price = lang.Money(b.Price), b.ImageUrl })
+            });
         }
 
         [HttpGet("category/{categoryId:int}")]

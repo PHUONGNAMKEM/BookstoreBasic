@@ -11,6 +11,7 @@
     <link rel="stylesheet" href="/Asset/icomoon/icomoon.css" />
     <link rel="stylesheet" href="/Asset/css/vendor.css" />
     <link rel="stylesheet" href="/Asset/style.css" />
+    <link rel="stylesheet" href="/Asset/css/suggest.css" />
 
     <link href="//cdn.datatables.net/2.2.2/css/dataTables.dataTables.min.css" rel="stylesheet">
 
@@ -113,7 +114,8 @@
                                         <i class="icon icon-search"></i>
                                     </a>
                                     <form role="search" method="get" action="/Book" class="search-box">
-                                        <input class="search-field text search-input" name="query" value="@Context.Request.Query["query"]" placeholder="@L["Search by title or author"]" type="search">
+                                        <input class="search-field text search-input" name="query" value="@Context.Request.Query["query"]" placeholder="@L["Search by title or author"]" type="search"
+                                               data-suggest data-all="@L["Xem tất cả kết quả"]" data-none="@L["Không tìm thấy sách nào khớp với"]">
                                     </form>
                                 </div>
                             </div>
@@ -238,6 +240,7 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.1/dist/js/bootstrap.bundle.min.js"></script>
     <script src="/Asset/js/plugins.js"></script>
     <script src="/Asset/js/script.js"></script>
+    <script src="/Asset/js/suggest.js"></script>
 
 
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.19.1/dist/sweetalert2.all.min.js"></script>

@@ -1,0 +1,23 @@
+/* Danh sách gợi ý dưới ô tìm kiếm */
+.action-menu, .book-search { position: relative; }
+.suggest {
+  position: absolute; top: calc(100% + 8px); right: 0; z-index: 1035; width: 380px; max-height: min(520px, 70vh); overflow-y: auto; overscroll-behavior: contain;
+  background: #fff; border: 1px solid #E0E0E0; box-shadow: 0 4px 10px rgba(0, 0, 0, .15); text-align: left; font-size: 15px; line-height: 1.4;
+}
+.suggest[hidden] { display: none; }
+.book-search .suggest { left: 0; width: auto; }
+.suggest a { text-decoration: none; }
+.suggest-book { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-bottom: 1px solid #efeee8; }
+.suggest-book img { flex: none; width: 40px; height: 56px; object-fit: cover; }
+.suggest-info { flex: 1; min-width: 0; }
+.suggest-title, .suggest-author { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.suggest-title { font-family: var(--heading-font); font-size: 16px; color: var(--dark-color); }
+.suggest-author { font-size: 13px; color: var(--body-text-color); }
+.suggest strong { font-weight: 700; color: #a38745; }
+.suggest-price { flex: none; font-size: 14px; color: #a38745; }
+.suggest a:hover, .suggest a.active { background: var(--light-color); }
+.suggest .suggest-all { display: block; padding: 12px 14px; text-align: center; color: #5a4d36; }
+.suggest .suggest-none { margin: 0; padding: 14px; font-size: 15px; color: var(--body-text-color); overflow-wrap: anywhere; }
+@media (max-width: 768px) {
+  .action-menu .suggest { left: 0; width: auto; }
+}

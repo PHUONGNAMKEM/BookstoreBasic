@@ -26,7 +26,8 @@
         </div>
 
         <form method="get" action="/Book" class="book-search" role="search">
-            <input type="search" name="query" value="@query" class="form-control" placeholder="@L["Search by title or author"]" />
+            <input type="search" name="query" value="@query" class="form-control" placeholder="@L["Search by title or author"]"
+                   data-suggest data-all="@L["Xem tất cả kết quả"]" data-none="@L["Không tìm thấy sách nào khớp với"]" />
             <select name="category" class="form-select" aria-label="@L["Thể loại"]" onchange="this.form.submit()">
                 <option value="">@L["All Genre"]</option>
                 @foreach (var c in categories)

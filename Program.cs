@@ -42,6 +42,7 @@ builder.Services.AddSession(o =>
 });
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<Lang>();
+builder.Services.AddSingleton<BookSuggest>();
 builder.Services.AddHttpClient<ChatBot>(c => c.Timeout = TimeSpan.FromSeconds(25));
 // Mỗi địa chỉ được gửi 10 tin liền nhau, sau đó 3 tin một phút, để một người không dùng hết lượt miễn phí
 builder.Services.AddRateLimiter(o =>
@@ -98,4 +99,6 @@ if (!string.IsNullOrEmpty(adminName) && !string.IsNullOrEmpty(adminPass))
         if (!result.Succeeded) throw new Exception("Không tạo được tài khoản quản lý: " + string.Join(" ", result.Errors.Select(e => e.Description)));
     }
 }
+// Nạp sẵn danh sách gợi ý để người tìm đầu tiên không phải chờ
+app.Lifetime.ApplicationStarted.Register(() => Task.Run(app.Services.GetRequiredService<BookSuggest>().Load));
 app.Run();

@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using WebBanSach.Models;
+using WebBanSach.Services;
 
 using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.AspNetCore.Mvc.Rendering;
@@ -14,7 +15,7 @@ namespace WebBanSach.Controllers
     /// Bản gốc kiểm tra riêng từng hàm và bỏ sót duyệt đơn, nhà cung cấp, chi tiết phiếu nhập.
     /// </summary>
     [Authorize]
-    public class AdminController(ApplicationDbContext db, UserManager<ApplicationUser> users, IConfiguration config, IWebHostEnvironment env, Lang lang) : Controller
+    public class AdminController(ApplicationDbContext db, UserManager<ApplicationUser> users, IConfiguration config, IWebHostEnvironment env, Lang lang, BookSuggest suggest) : Controller
     {
         public override async Task OnActionExecutionAsync(ActionExecutingContext context, ActionExecutionDelegate next)
         {
@@ -63,6 +64,7 @@ namespace WebBanSach.Controllers
                 db.SaveChanges();
                 moi.ISBN = "BOOK-" + moi.Id; // đánh giá của khách nối với sách qua mã này
                 db.SaveChanges();
+                suggest.Clear();
                 return RedirectToAction("Books");
             }
             DanhSachTheLoai(book.CategoryId);
@@ -94,6 +96,7 @@ namespace WebBanSach.Controllers
                 var old = existing.ImageUrl;
                 if (url != null) existing.ImageUrl = url;
                 db.SaveChanges();
+                suggest.Clear();
                 // Chỉ xoá ảnh do người dùng tải lên, không đụng ảnh có sẵn của giao diện
                 if (url != null && old?.StartsWith("/uploads/") == true)
                     System.IO.File.Delete(Path.Combine(ThuMucAnh, Path.GetFileName(old)));
@@ -120,6 +123,7 @@ namespace WebBanSach.Controllers
                 return RedirectToAction("Delete_book", new { id });
             }
             db.Books.Where(b => b.Id == id).ExecuteDelete();
+            suggest.Clear();
             return RedirectToAction("Books");
         }
 
