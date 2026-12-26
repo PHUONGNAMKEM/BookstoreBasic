@@ -1,0 +1,100 @@
+@model WebBanSach.Models.Order
+@{
+    ViewBag.Title = "Chi tiết đơn hàng";
+    bool mine = ViewBag.Mine;
+}
+<style>
+    h2 {
+        text-align: center;
+        font-size: 45px;
+        margin-bottom: 30px;
+        color: #343a40;
+    }
+
+    .cart-table {
+        width: 100%;
+        background-color: #ffffff;
+        border-radius: 10px;
+        overflow: hidden;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    }
+
+        .cart-table th {
+            background-color: #c5a992 !important;
+            color: white;
+            text-align: center;
+        }
+
+        .cart-table td {
+            text-align: center;
+            vertical-align: middle;
+        }
+
+    .cart-image {
+        width: 60px;
+        height: auto;
+        border-radius: 5px;
+        object-fit: cover;
+    }
+
+    .cart-summary {
+        text-align: right;
+        margin-top: 20px;
+        font-size: 18px;
+        font-weight: bold;
+    }
+
+    /* Điện thoại: thu gọn để thấy đủ cả cột cuối */
+    @@media (max-width: 600px) {
+        .cart-table th, .cart-table td { padding: 8px 4px; font-size: 13px; line-height: 1.4; }
+        .cart-image { width: 40px; }
+    }
+
+</style>
+<div class="container py-4">
+    <h2>@L["Đơn hàng"] #@Model.Id</h2>
+    <p>
+        <strong>@L["Ngày đặt"]:</strong> @L.Date(Model.OrderDate) ·
+        <strong>@L["Trạng thái"]:</strong> @await Html.PartialAsync("_OrderStatus", Model.Status)
+        @if (!mine)
+        {
+            @:· <strong>@L["Khách hàng"]:</strong> @(ViewBag.Customer ?? Model.UserId)
+        }
+    </p>
+    <div class="table-responsive">
+        <table class="table cart-table">
+            <thead>
+                <tr>
+                    <th>@L["Image"]</th>
+                    <th>@L["Book"]</th>
+                    <th>@L["Price"]</th>
+                    <th>@L["Quantity"]</th>
+                    <th>@L["Total"]</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.OrderDetails.Count == 0)
+                {
+                    <tr><td colspan="5" class="text-center">@L["Đơn này chưa có sách nào."]</td></tr>
+                }
+                @foreach (var d in Model.OrderDetails)
+                {
+                    <tr>
+                        <td>
+                            <img class="cart-image" src="@d.Book.ImageUrl" alt="" onerror="this.onerror=null;this.src='/Asset/images/DefaultBook.png';"
+                                 onload="if(this.naturalWidth < 50){this.src='/Asset/images/DefaultBook.png';}" />
+                        </td>
+                        <td><a href="/Book/Detail/@d.BookId">@d.Book.Title</a></td>
+                        <td>@L.Money(d.UnitPrice)</td>
+                        <td>@d.Quantity</td>
+                        <td>@L.Money(d.UnitPrice * d.Quantity)</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <div class="cart-summary">
+        @L["Total"]: @L.Money(Model.OrderDetails.Sum(d => d.UnitPrice * d.Quantity))
+    </div>
+    <a href="@(mine ? "/Order/History" : "/Admin/Orders")" class="btn btn-accent">@L["Quay lại"]</a>
+</div>

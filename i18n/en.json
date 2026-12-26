@@ -182,5 +182,10 @@
   "Có thể bạn cũng thích": "You may also like",
   "Bạn chọn số sao trước nhé.": "Please choose a star rating first.",
   "Không tìm thấy trang này.": "Page not found.",
-  "Yêu cầu không hợp lệ. Vui lòng thử lại.": "Invalid request. Please try again."
+  "Yêu cầu không hợp lệ. Vui lòng thử lại.": "Invalid request. Please try again.",
+  "Chi tiết": "Details",
+  "Chi tiết đơn hàng": "Order details",
+  "Khách hàng": "Customer",
+  "Đơn này chưa có sách nào.": "This order has no books yet.",
+  "Quay lại": "Back"
 }

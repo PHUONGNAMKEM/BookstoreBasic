@@ -190,18 +190,7 @@
                         <td>@L.Date(order.OrderDate)</td>
 
                         <td>
-                            @if (order.Status == "0")
-                            {
-                                <span class="text-dark"><i class="fa fa-clock"></i> @L["Đang xử lý"]</span>
-                            }
-                            else if (order.Status == "1")
-                            {
-                                <span class="text-success"><i class="fa fa-check-circle"></i> @L["Đã xử lý"]</span>
-                            }
-                            else
-                            {
-                                <span class="text-danger"><i class="fa fa-times-circle"></i> @L["Đã hủy"]</span>
-                            }
+                            @await Html.PartialAsync("_OrderStatus", order.Status)
 
                
                
@@ -209,6 +198,9 @@
 
                             <td>@L.Money(order.OrderDetails.Sum(x => x.UnitPrice * x.Quantity))</td>
                             <td style="text-align:center">
+                                <a title="@L["Chi tiết"]" href="/Order/Detail/@order.Id" style="margin-right:10px">
+                                    <i class="fas fa-eye"></i>
+                                </a>
                                 @if (order.Status != "2")
                                 {
                                     <a title="@L["Duyệt đơn"]" href="@Url.Action("ConfirmOrder", "Admin", new { Id = order.Id })"

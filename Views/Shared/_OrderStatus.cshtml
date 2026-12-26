@@ -1,0 +1,13 @@
+@model string
+@if (Model == "0")
+{
+    <span class="text-dark"><i class="fa fa-clock"></i> @L["Đang xử lý"]</span>
+}
+else if (Model == "1")
+{
+    <span class="text-success"><i class="fa fa-check-circle"></i> @L["Đã xử lý"]</span>
+}
+else
+{
+    <span class="text-danger"><i class="fa fa-times-circle"></i> @L["Đã hủy"]</span>
+}

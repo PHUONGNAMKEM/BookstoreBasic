@@ -4,6 +4,16 @@
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
 
+<style>
+    #myTable td { vertical-align: middle; }
+    .order-actions { display: flex; gap: 8px; }
+    .order-actions .btn { margin: 0; padding: 8px 12px; height: auto; font-size: 13px; line-height: 1.4; white-space: nowrap; }
+    @@media (max-width: 600px) {
+        #myTable td, #myTable th { padding: 8px 5px; font-size: 13px; line-height: 1.4; }
+        .order-actions { flex-direction: column; gap: 5px; }
+        .order-actions .btn { padding: 6px 8px; font-size: 12px; }
+    }
+</style>
 <div class="container mt-4">
     <h2 class="text-center mb-4">🧾 @L["Lịch sử đơn hàng"]</h2>
     <div class="table-responsive">
@@ -12,6 +22,7 @@
             <tr>
                 <th>@L["Id"]</th>
                 <th>@L["Ngày đặt"]</th>
+                <th>@L["Tổng tiền"]</th>
                 <th>@L["Trạng thái"]</th>
                 <th>@L["Chức năng"]</th>
             </tr>
@@ -20,7 +31,7 @@
             @if (!Model.Any())
             {
                 <tr>
-                    <td colspan="4" class="text-center text-muted">@L["Bạn chưa có đơn hàng nào."]</td>
+                    <td colspan="5" class="text-center text-muted">@L["Bạn chưa có đơn hàng nào."]</td>
                 </tr>
             }
             else
@@ -34,21 +45,13 @@
                     )">
                         <td>@item.Id</td>
                         <td>@L.Date(item.OrderDate)</td>
+                        <td>@L.Money(item.OrderDetails.Sum(x => x.UnitPrice * x.Quantity))</td>
                         <td>
-                            @if (item.Status == "0")
-                            {
-                                <span class="text-dark"><i class="fa fa-clock"></i> @L["Đang xử lý"]</span>
-                            }
-                            else if (item.Status == "1")
-                            {
-                                <span class="text-success"><i class="fa fa-check-circle"></i> @L["Đã xử lý"]</span>
-                            }
-                            else
-                            {
-                                <span class="text-danger"><i class="fa fa-times-circle"></i> @L["Đã hủy"]</span>
-                            }
+                            @await Html.PartialAsync("_OrderStatus", item.Status)
                         </td>
                         <td>
+                            <div class="order-actions">
+                            <a class="btn btn-primary btn-sm" href="/Order/Detail/@item.Id">@L["Chi tiết"]</a>
                             @if (item.Status == "0")
                             {
                                 <button class="btn btn-success btn-sm cancel-btn" data-id="@item.Id">@L["Hủy đơn"]</button>
@@ -57,6 +60,7 @@
                             {
                                 <button class="btn btn-danger btn-sm" disabled>@L["Hủy đơn"]</button>
                             }
+                            </div>
                         </td>
                     </tr>
                 }

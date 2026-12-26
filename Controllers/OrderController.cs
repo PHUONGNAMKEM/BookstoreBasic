@@ -54,7 +54,21 @@ namespace WebBanSach.Controllers
         public ActionResult History()
         {
             var id = db.GetCustomerId(users.GetUserId(User));
-            return View(db.Orders.AsNoTracking().Where(x => x.UserId == id).OrderByDescending(x => x.Id).ToList());
+            return View(db.Orders.AsNoTracking().Include(x => x.OrderDetails).Where(x => x.UserId == id).OrderByDescending(x => x.Id).ToList());
+        }
+
+        /// <summary>Chi tiết một đơn. Khách chỉ xem được đơn của mình, quản lý xem được mọi đơn.</summary>
+        public ActionResult Detail(int id)
+        {
+            var user = db.Users.AsNoTracking().FirstOrDefault(u => u.Id == users.GetUserId(User));
+            if (user == null) return NotFound();
+            var order = db.Orders.AsNoTracking().Include(x => x.OrderDetails).ThenInclude(d => d.Book).FirstOrDefault(x => x.Id == id);
+            var mine = order != null && order.UserId == db.GetCustomerId(user.Id);
+            if (order == null || (!mine && user.Role != "Admin")) return NotFound();
+            ViewBag.Mine = mine;
+            var code = order.UserId.ToString();
+            ViewBag.Customer = db.UserMaps.Where(m => m.CSVUserId == code).Select(m => m.User.FullName).FirstOrDefault();
+            return View(order);
         }
 
         [HttpPost]
