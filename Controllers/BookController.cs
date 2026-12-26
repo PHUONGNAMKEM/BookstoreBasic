@@ -17,7 +17,7 @@ namespace WebBanSach.Controllers
             page = Math.Clamp(page, 1, 100_000);
             query = string.IsNullOrWhiteSpace(query) ? null : query.Trim();
             var books = db.Books.AsNoTracking();
-            if (query != null) books = books.Where(b => b.Title.Contains(query) || b.Author.Contains(query));
+            if (query != null) books = books.Where(b => EF.Functions.Collate(b.Title, ApplicationDbContext.NoAccent).Contains(query) || EF.Functions.Collate(b.Author, ApplicationDbContext.NoAccent).Contains(query));
             if (category != null) books = books.Where(b => b.CategoryId == category);
             // Lấy dư một cuốn để biết còn trang sau hay không
             var list = books.OrderBy(b => b.Id).Skip((page - 1) * size).Take(size + 1).ToList();
@@ -47,6 +47,13 @@ namespace WebBanSach.Controllers
             {
                 var have = related.Select(b => b.Id).Append(id).ToList();
                 if (related.Count < 4) related.AddRange(more.AsNoTracking().Where(b => !have.Contains(b.Id)).OrderBy(b => b.Id).Take(4 - related.Count).ToList());
+            }
+            // Đang xem sách tiếng Việt thì gợi ý sách tiếng Việt trước
+            if (book.ISBN?.StartsWith("VN-") == true)
+            {
+                var viet = db.Books.Where(b => b.ISBN.StartsWith("VN-"));
+                Them(viet.Where(b => b.Author == book.Author));
+                Them(viet.Where(b => b.CategoryId == book.CategoryId));
             }
             if (!string.IsNullOrWhiteSpace(book.Author)) Them(db.Books.Where(b => b.Author == book.Author));
             if (book.Category.Name != "Other") Them(db.Books.Where(b => b.CategoryId == book.CategoryId));

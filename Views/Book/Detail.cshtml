@@ -61,6 +61,22 @@
                 margin-bottom: 10px;
             }
 
+            /* Mô tả dài thì thu gọn, bấm Xem thêm để đọc hết */
+            .book-info .book-description { white-space: pre-line; }
+                .book-info .book-description.collapsed {
+                    display: -webkit-box;
+                    -webkit-box-orient: vertical;
+                    -webkit-line-clamp: 4;
+                    overflow: hidden;
+                }
+
+            .book-info .description-toggle {
+                display: inline-block;
+                margin-bottom: 10px;
+                color: #a38745;
+                text-decoration: underline;
+            }
+
             .book-info .price {
                 font-size: 1.5rem;
                 font-weight: bold;
@@ -449,7 +465,8 @@
                         <p><strong>@L["Tác giả:"]</strong> @Model.Book.Author</p>
                         <p><strong>@L["Thể loại:"]</strong> @L[Model.Book.Category.Name]</p>
                         <p class="price"> @L.Money(Model.Book.Price) </p>
-                        <p><strong>@L["Mô tả:"]</strong> @(string.IsNullOrWhiteSpace(Model.Book.Description) ? L["Chưa có mô tả."] : L[Model.Book.Description])</p>
+                        <p class="book-description" id="book-description"><strong>@L["Mô tả:"]</strong> @(string.IsNullOrWhiteSpace(Model.Book.Description) ? L["Chưa có mô tả."] : L[Model.Book.Description])</p>
+                        <a href="#book-description" class="description-toggle" role="button" aria-expanded="false" aria-controls="book-description" data-less="@L["Thu gọn"]" hidden>@L["Xem thêm"]</a>
                         <p><strong>@L["Kho:"]</strong> @(Model.Book.Stock > 0 ? Model.Book.Stock.ToString() : L["Hết hàng"])</p>
                         <div class="button-group">
                             <a href="#" class="btn btn-add-to-cart add-to-cart-btn" data-id="@Model.Book.Id">
@@ -596,6 +613,23 @@
 @section Scripts {
     <script>
         $(document).ready(function () {
+            // Chỉ hiện nút Xem thêm khi mô tả dài hơn 4 dòng
+            var description = document.getElementById('book-description'), toggle = $('.description-toggle');
+            var more = toggle.text(), less = toggle.data('less');
+            function fitDescription() {
+                if (toggle.attr('aria-expanded') === 'true') return;
+                $(description).addClass('collapsed');
+                toggle.prop('hidden', description.scrollHeight <= description.clientHeight + 2);
+            }
+            fitDescription();
+            $(window).on('load resize', fitDescription);
+            toggle.on('click', function (e) {
+                e.preventDefault();
+                var open = toggle.attr('aria-expanded') !== 'true';
+                $(description).toggleClass('collapsed', !open);
+                toggle.attr('aria-expanded', open).text(open ? less : more);
+            });
+
             // Xử lý đánh giá sao
             $('.stars .star').on('click', function () {
                 var value = parseFloat($(this).data('value'));

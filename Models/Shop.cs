@@ -5,7 +5,7 @@ namespace WebBanSach.Models
     /// <summary>Kho hàng và sách bán chạy.</summary>
     public static class Shop
     {
-        /// <summary>Sách bán được nhiều nhất, thiếu thì thêm sách còn nhiều trong kho.</summary>
+        /// <summary>Sách bán được nhiều nhất, thiếu thì thêm những cuốn đầu danh sách.</summary>
         public static List<Book> GetBestSellers(this ApplicationDbContext db, int count)
         {
             var ids = db.OrderDetails.Where(d => d.Order.Status != "2").GroupBy(d => d.BookId)
@@ -14,7 +14,7 @@ namespace WebBanSach.Models
             var books = db.Books.AsNoTracking().Where(b => ids.Contains(b.Id)).ToList().OrderBy(b => ids.IndexOf(b.Id)).ToList();
             if (books.Count < count)
                 books.AddRange(db.Books.AsNoTracking().Where(b => !ids.Contains(b.Id))
-                    .OrderByDescending(b => b.Stock).ThenBy(b => b.Id).Take(count - books.Count).ToList());
+                    .OrderBy(b => b.Id).Take(count - books.Count).ToList());
             return books;
         }
 

@@ -12,9 +12,12 @@ namespace WebBanSach.Controllers
         {
             var books = db.Books.AsNoTracking();
             var categories = db.Categories.AsNoTracking().ToList();
+            // Mục Nổi bật giới thiệu sách tiếng Việt (mã VN-...), không có thì lấy những cuốn đầu tiên
+            var featured = books.Where(b => b.ISBN.StartsWith("VN-")).OrderBy(b => b.Id).Take(8).ToList();
+            if (featured.Count < 4) featured = books.OrderBy(b => b.Id).Take(4).ToList();
             return View(new HomeViewModel
             {
-                FeaturedBooks = books.OrderBy(b => b.Id).Take(4).ToList(),
+                FeaturedBooks = featured,
                 PopularBooks = db.GetBestSellers(8),
                 SpecialOfferBooks = books.Where(b => b.Price < 200000).OrderBy(b => b.Id).Take(8).ToList(),
                 Categories = categories,

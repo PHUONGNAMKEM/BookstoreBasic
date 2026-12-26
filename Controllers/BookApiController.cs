@@ -25,7 +25,7 @@ namespace WebBanSach.Controllers
         public IActionResult SearchBooks(string query, int page = 1)
         {
             if (string.IsNullOrWhiteSpace(query)) return BadRequest(lang["Vui lòng nhập từ khóa tìm kiếm."]);
-            return Ok(Page(db.Books.Where(b => b.Title.Contains(query) || b.Author.Contains(query)), page));
+            return Ok(Page(db.Books.Where(b => EF.Functions.Collate(b.Title, ApplicationDbContext.NoAccent).Contains(query) || EF.Functions.Collate(b.Author, ApplicationDbContext.NoAccent).Contains(query)), page));
         }
 
         [HttpGet("category/{categoryId:int}")]

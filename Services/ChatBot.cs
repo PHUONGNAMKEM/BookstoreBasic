@@ -136,7 +136,7 @@ namespace WebBanSach.Services
                     ["keywords"] = new JsonObject
                     {
                         ["type"] = "array", ["items"] = new JsonObject { ["type"] = "string" },
-                        ["description"] = "1 đến 4 từ khoá ngắn: tên sách, tên tác giả hoặc chủ đề bằng tiếng Anh. Để trống nếu chỉ lọc theo thể loại hoặc giá."
+                        ["description"] = "1 đến 4 từ khoá ngắn: tên sách, tên tác giả hoặc chủ đề. Sách tiếng Việt thì ghi có dấu, sách khác thì ghi tiếng Anh. Để trống nếu chỉ lọc theo thể loại hoặc giá."
                     },
                     ["category"] = new JsonObject { ["type"] = "string", ["description"] = "Tên thể loại, đúng như danh sách trong hướng dẫn. Bỏ qua nếu khách không hỏi theo thể loại." },
                     ["min_price"] = new JsonObject { ["type"] = "number", ["description"] = "Giá thấp nhất, tính bằng đồng" },
@@ -155,7 +155,7 @@ namespace WebBanSach.Services
             var keywords = (args["keywords"] as JsonArray ?? []).Select(Text)
                 .Where(k => !string.IsNullOrWhiteSpace(k)).Select(k => k.Trim()).Distinct(StringComparer.OrdinalIgnoreCase).Take(4).ToList();
             var found = new List<Book>();
-            if (keywords.Count == 0) found = await books.OrderByDescending(b => b.Stock).ThenBy(b => b.Id).Take(MaxResults).ToListAsync(ct);
+            if (keywords.Count == 0) found = await books.OrderBy(b => b.Id).Take(MaxResults).ToListAsync(ct);
             foreach (var keyword in keywords)
             {
                 // Tên ngắn thường khớp sát hơn, nên xếp trước
@@ -182,7 +182,8 @@ namespace WebBanSach.Services
         private static IQueryable<Book> Match(IQueryable<Book> books, string keyword)
         {
             var pattern = "%[^a-z0-9]" + keyword.Replace("[", "[[]").Replace("%", "[%]").Replace("_", "[_]") + "%";
-            return books.Where(b => EF.Functions.Like(" " + b.Title, pattern) || EF.Functions.Like(" " + b.Author, pattern));
+            return books.Where(b => EF.Functions.Like(EF.Functions.Collate(" " + b.Title, ApplicationDbContext.NoAccent), pattern)
+                || EF.Functions.Like(EF.Functions.Collate(" " + b.Author, ApplicationDbContext.NoAccent), pattern));
         }
 
         /// <summary>Lấy sách theo link trong câu trả lời. Link tới sách không có thật thì chỉ giữ lại chữ.</summary>

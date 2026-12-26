@@ -20,11 +20,12 @@
     <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
 
 
+    <!-- Georgia thiếu chữ có hai dấu (ế, ố, ệ). Tên sách tiếng Việt có ở cả hai ngôn ngữ nên luôn dùng font đủ dấu -->
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@@400;700&display=swap" rel="stylesheet" />
+    <style>:root, body { --heading-font: "Playfair Display", "Times New Roman", serif; }</style>
     @if (L.IsVi)
     {
-        <!-- Georgia thiếu chữ có hai dấu (ế, ố, ệ), nên tiếng Việt dùng font có đủ dấu -->
-        <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@@400;700&display=swap" rel="stylesheet" />
-        <style>:root, body { --heading-font: "Playfair Display", "Times New Roman", serif; } #navbar .menu-list > li > a { letter-spacing: 1px; padding-left: 12px; padding-right: 12px; }</style>
+        <style>#navbar .menu-list > li > a { letter-spacing: 1px; padding-left: 12px; padding-right: 12px; }</style>
     }
 
     <!-- Thêm CSS cho SweetAlert2 -->

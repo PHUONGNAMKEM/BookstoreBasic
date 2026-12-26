@@ -107,6 +107,9 @@ namespace WebBanSach.Models
         : IdentityDbContext<ApplicationUser>(options)
     {
         public DbSet<Book> Books { get; set; }
+        /// <summary>Cách so chữ bỏ qua dấu và hoa thường: gõ "dac nhan tam" vẫn ra "Đắc Nhân Tâm".</summary>
+        public const string NoAccent = "Latin1_General_100_CI_AI";
+
         public DbSet<Category> Categories { get; set; }
         public DbSet<Order> Orders { get; set; }
         public DbSet<OrderDetail> OrderDetails { get; set; }
