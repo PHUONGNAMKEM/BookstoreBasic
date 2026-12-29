@@ -198,7 +198,72 @@ namespace WebBanSach.Controllers
         }
 
         // ===== Đơn hàng =====
-        public ActionResult Orders() => View(db.Orders.AsNoTracking().Include(o => o.OrderDetails).ToList());
+        public ActionResult Orders(OrderFilter filter, int page = 1)
+        {
+            const int pageSize = 50;
+            var orders = LocDon(filter);
+            var count = orders.Count();
+            ViewBag.Filter = filter;
+            ViewBag.TotalPages = Math.Max(1, (int)Math.Ceiling(count / (double)pageSize));
+            ViewBag.CurrentPage = page = Math.Clamp(page, 1, (int)ViewBag.TotalPages);
+            // Tổng hợp theo đúng những đơn đang lọc
+            ViewBag.Count = count;
+            ViewBag.ToDeliver = orders.ToDeliver().Count();
+            ViewBag.Paid = orders.InState(Payments.Paid).Total();
+            ViewBag.Collect = orders.InState(Payments.Collect).Total();
+            ViewBag.Refund = orders.InState(Payments.Refund).Count();
+            return View(orders.Include(o => o.OrderDetails).OrderByDescending(o => o.Id).Skip((page - 1) * pageSize).Take(pageSize).ToList());
+        }
+
+        /// <summary>Tải các đơn đang lọc thành file Excel: danh sách đơn, sách cần chuẩn bị, số đơn theo tỉnh thành.</summary>
+        public ActionResult ExportOrders(OrderFilter filter)
+        {
+            var orders = LocDon(filter).Include(o => o.OrderDetails).ThenInclude(d => d.Book).OrderByDescending(o => o.Id).ToList();
+            return File(OrderExcel.Create(orders, lang), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                $"don-hang-{DateTime.Now:yyyyMMdd-HHmm}.xlsx");
+        }
+
+        private IQueryable<Order> LocDon(OrderFilter f)
+        {
+            ModelState.Clear(); // ngày gõ sai thì bỏ qua, coi như không lọc theo ngày
+            var orders = db.Orders.AsNoTracking().InState(f.Payment);
+            if (f.Status is "0" or "1" or "2") orders = orders.Where(o => o.Status == f.Status);
+            if (!string.IsNullOrEmpty(f.City)) orders = orders.Where(o => o.City == f.City);
+            if (f.From is { } from) orders = orders.Where(o => o.OrderDate >= from.Date);
+            if (f.To is { } to && to < DateTime.MaxValue.Date) orders = orders.Where(o => o.OrderDate < to.Date.AddDays(1));
+            var q = f.Q?.Trim();
+            if (string.IsNullOrEmpty(q)) return orders;
+            var id = int.TryParse(q.TrimStart('#'), out var number) ? number : 0;
+            if (q[0] == '#') return orders.Where(o => o.Id == id); // "#12" chỉ tìm đúng đơn 12
+            return orders.Where(o => o.Id == id || o.Phone.Contains(q)
+                || EF.Functions.Collate(o.ReceiverName, ApplicationDbContext.NoAccent).Contains(q)
+                || EF.Functions.Collate(o.Address, ApplicationDbContext.NoAccent).Contains(q));
+        }
+
+        /// <summary>Quay lại đúng trang danh sách hoặc chi tiết đang xem, giữ nguyên bộ lọc.</summary>
+        private ActionResult VeTrangTruoc()
+        {
+            var before = Request.GetTypedHeaders().Referer;
+            return before != null && before.Authority == Request.Host.Value && (before.AbsolutePath is "/Admin/Orders" || before.AbsolutePath.StartsWith("/Order/Detail/"))
+                ? LocalRedirect(before.PathAndQuery) : RedirectToAction("Orders");
+        }
+
+        /// <summary>Đánh dấu đã thu tiền (đơn trả tiền khi nhận hàng) hoặc đã hoàn tiền (đơn huỷ sau khi trả), hay bỏ đánh dấu.</summary>
+        [HttpPost, ValidateAntiForgeryToken]
+        public ActionResult MarkPayment(int id, bool done)
+        {
+            var order = db.Orders.Find(id);
+            if (order == null) return NotFound();
+            DateTime? time = done ? DateTime.Now : null;
+            switch (order.State())
+            {
+                case Payments.Refund or Payments.Refunded: order.RefundedAt = time; break;
+                // Tiền qua VNPAY do VNPAY báo về, không đánh dấu tay
+                case Payments.Collect or Payments.Paid when order.PaymentMethod != Payments.Vnpay: order.PaidAt = time; break;
+            }
+            db.SaveChanges();
+            return VeTrangTruoc();
+        }
 
         public ActionResult Create_order() => View();
 
@@ -228,6 +293,19 @@ namespace WebBanSach.Controllers
                 ModelState.AddModelError("Status", lang["Đơn đã huỷ thì không mở lại được."]);
                 return View(order);
             }
+            // Chưa nhận được tiền qua VNPAY thì đổi được sang trả tiền khi nhận hàng, và ngược lại
+            var doiCach = existing.PaidAt == null && order.PaymentMethod is Payments.Cod or Payments.Vnpay && Request.Form.ContainsKey("PaymentMethod");
+            if (order.Status == "1" && existing.PaidAt == null && (doiCach ? order.PaymentMethod : existing.PaymentMethod) == Payments.Vnpay)
+            {
+                ModelState.AddModelError("Status", lang["Đơn này chưa thanh toán qua VNPAY nên chưa duyệt được."]);
+                return View(order);
+            }
+            if (doiCach) existing.PaymentMethod = order.PaymentMethod;
+            existing.ReceiverName = order.ReceiverName;
+            existing.Phone = order.Phone;
+            existing.City = order.City;
+            existing.Address = order.Address;
+            existing.Note = order.Note;
             var huy = existing.Status != "2" && order.Status == "2";
             using var tran = db.Database.BeginTransaction();
             existing.UserId = order.UserId;
@@ -248,6 +326,11 @@ namespace WebBanSach.Controllers
         [HttpPost, ActionName("Delete_order"), ValidateAntiForgeryToken]
         public ActionResult Delete_order_confirned(int id)
         {
+            if (db.Orders.Any(o => o.Id == id && o.PaymentMethod == Payments.Vnpay && o.PaidAt != null && o.RefundedAt == null && o.Status != "1"))
+            {
+                TempData["OrderMessage"] = lang["Đơn này khách đã trả tiền. Hãy huỷ đơn và hoàn tiền trước khi xoá."];
+                return RedirectToAction("Orders");
+            }
             using var tran = db.Database.BeginTransaction();
             if (db.Orders.Any(o => o.Id == id && o.Status == "0")) db.ReturnStock(id); // đơn chưa giao thì trả sách về kho
             db.Orders.Where(o => o.Id == id).ExecuteDelete(); // database tự xoá chi tiết đơn
@@ -259,12 +342,10 @@ namespace WebBanSach.Controllers
         {
             var order = db.Orders.Find(id);
             if (order == null) return NotFound();
-            if (order.Status == "0")
-            {
-                order.Status = "1";
-                db.SaveChanges();
-            }
-            return RedirectToAction("Orders");
+            if (order.State() == Payments.Waiting) TempData["OrderMessage"] = lang["Đơn này chưa thanh toán qua VNPAY nên chưa duyệt được."];
+            // Kiểm tra ngay trong câu cập nhật, phòng khi khách vừa huỷ đơn
+            else db.Orders.Where(o => o.Id == id && o.Status == "0").ExecuteUpdate(s => s.SetProperty(o => o.Status, "1"));
+            return VeTrangTruoc();
         }
 
         // ===== Phiếu nhập =====

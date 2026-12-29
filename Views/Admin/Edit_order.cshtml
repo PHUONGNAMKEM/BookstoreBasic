@@ -333,6 +333,51 @@
                     @Html.ValidationMessageFor(model => model.Status, "", new { @class = "validation-message" })
                 </div>
 
+                <div class="form-group">
+                    <label for="ReceiverName">@L["Người nhận"]</label>
+                    @Html.TextBoxFor(model => model.ReceiverName, new { @class = "form-control", maxlength = 100 })
+                    @Html.ValidationMessageFor(model => model.ReceiverName, "", new { @class = "validation-message" })
+                </div>
+
+                <div class="form-group">
+                    <label for="Phone">@L["Số điện thoại"]</label>
+                    @Html.TextBoxFor(model => model.Phone, new { @class = "form-control", maxlength = 20 })
+                    @Html.ValidationMessageFor(model => model.Phone, "", new { @class = "validation-message" })
+                </div>
+
+                <div class="form-group">
+                    <label for="City">@L["Tỉnh/Thành phố"]</label>
+                    <select id="City" name="City" class="form-control">
+                        <option value="">@L["Chưa có địa chỉ"]</option>
+                        @foreach (var c in Payments.Cities)
+                        {
+                            <option value="@c" selected="@(c == Model.City)">@c</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="Address">@L["Địa chỉ"]</label>
+                    @Html.TextBoxFor(model => model.Address, new { @class = "form-control", maxlength = 300 })
+                    @Html.ValidationMessageFor(model => model.Address, "", new { @class = "validation-message" })
+                </div>
+
+                <div class="form-group">
+                    <label for="Note">@L["Ghi chú"]</label>
+                    @Html.TextBoxFor(model => model.Note, new { @class = "form-control", maxlength = 300 })
+                    @Html.ValidationMessageFor(model => model.Note, "", new { @class = "validation-message" })
+                </div>
+
+                @if (Model.PaidAt == null)
+                {
+                    <div class="form-group">
+                        <label for="PaymentMethod">@L["Cách thanh toán"]</label>
+                        <select id="PaymentMethod" name="PaymentMethod" class="form-control">
+                            <option value="@Payments.Cod">@L[Payments.MethodText(Payments.Cod)]</option>
+                            <option value="@Payments.Vnpay" selected="@(Model.PaymentMethod == Payments.Vnpay)">VNPAY</option>
+                        </select>
+                    </div>
+                }
 
                 <div class="form-actions">
                     <button type="submit" class="btn btn-primary">@L["Lưu"]</button>

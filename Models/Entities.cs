@@ -42,6 +42,18 @@ namespace WebBanSach.Models
         public DateTime OrderDate { get; set; }
         /// <summary>"0" đang xử lý, "1" đã xử lý, "2" đã huỷ</summary>
         public string Status { get; set; }
+        [StringLength(100)] public string ReceiverName { get; set; }
+        [StringLength(20)] public string Phone { get; set; }
+        [StringLength(300)] public string Address { get; set; }
+        [StringLength(50)] public string City { get; set; }
+        [StringLength(300)] public string Note { get; set; }
+        /// <summary>Payments.Cod hoặc Payments.Vnpay</summary>
+        [StringLength(10)] public string PaymentMethod { get; set; } = Payments.Cod;
+        /// <summary>Lúc nhận được tiền, null là chưa nhận. Tình trạng tiền tính từ các cột này, xem Payments.State.</summary>
+        public DateTime? PaidAt { get; set; }
+        public DateTime? RefundedAt { get; set; }
+        /// <summary>Mã giao dịch VNPAY, dùng khi đối soát hoặc hoàn tiền.</summary>
+        [StringLength(50)] public string PaymentRef { get; set; }
         public List<OrderDetail> OrderDetails { get; set; } = new();
     }
 

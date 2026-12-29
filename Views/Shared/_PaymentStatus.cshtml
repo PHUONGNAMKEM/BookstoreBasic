@@ -1,0 +1,13 @@
+@model WebBanSach.Models.Order
+@{
+    var state = Model.State();
+    var (color, icon) = state switch
+    {
+        Payments.Paid => ("text-success", "fa-check-circle"),
+        Payments.Refund => ("text-danger", "fa-exclamation-circle"),
+        Payments.Waiting => ("text-danger", "fa-clock"),
+        Payments.Collect => ("text-dark", "fa-clock"),
+        _ => ("text-muted", "fa-minus-circle")
+    };
+}
+<span class="@color"><i class="fa @icon"></i> @L[Payments.Text(state)]</span>

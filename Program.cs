@@ -43,6 +43,8 @@ builder.Services.AddSession(o =>
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<Lang>();
 builder.Services.AddSingleton<BookSuggest>();
+builder.Services.AddSingleton<Vnpay>();
+builder.Services.AddHostedService<UnpaidOrderCleaner>();
 builder.Services.AddHttpClient<ChatBot>(c => c.Timeout = TimeSpan.FromSeconds(25));
 // Mỗi địa chỉ được gửi 10 tin liền nhau, sau đó 3 tin một phút, để một người không dùng hết lượt miễn phí
 builder.Services.AddRateLimiter(o =>

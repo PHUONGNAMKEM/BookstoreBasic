@@ -1,8 +1,10 @@
 @model WebBanSach.Models.Order
 @{
     ViewBag.Title = "Chi tiết đơn hàng";
-    bool mine = ViewBag.Mine;
+    bool mine = ViewBag.Mine, admin = ViewBag.Admin;
+    var state = Model.State();
 }
+@inject WebBanSach.Services.Vnpay Vnpay
 <style>
     h2 {
         text-align: center;
@@ -44,6 +46,12 @@
         font-weight: bold;
     }
 
+    .order-info { margin-bottom: 24px; }
+        .order-info p { margin-bottom: 6px; }
+
+    .order-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+        .order-actions form, .order-actions .btn { margin: 0; }
+
     /* Điện thoại: thu gọn để thấy đủ cả cột cuối */
     @@media (max-width: 600px) {
         .cart-table th, .cart-table td { padding: 8px 4px; font-size: 13px; line-height: 1.4; }
@@ -52,7 +60,12 @@
 
 </style>
 <div class="container py-4">
-    <h2>@L["Đơn hàng"] #@Model.Id</h2>
+    <h2>@(L.IsVi ? "Đơn hàng" : "Order") #@Model.Id</h2>
+    @if (TempData["OrderMessage"] != null)
+    {
+        <div class="alert alert-warning">@TempData["OrderMessage"]</div>
+    }
+    <div class="order-info">
     <p>
         <strong>@L["Ngày đặt"]:</strong> @L.Date(Model.OrderDate) ·
         <strong>@L["Trạng thái"]:</strong> @await Html.PartialAsync("_OrderStatus", Model.Status)
@@ -61,6 +74,32 @@
             @:· <strong>@L["Khách hàng"]:</strong> @(ViewBag.Customer ?? Model.UserId)
         }
     </p>
+    @if (Model.ReceiverName != null)
+    {
+        <p>
+            <strong>@L["Giao tới"]:</strong> @Model.ReceiverName, @Model.Phone, @Model.Address, @Model.City
+            @if (Model.Note != null)
+            {
+                <br /><strong>@L["Ghi chú"]:</strong> @Model.Note
+            }
+        </p>
+    }
+    <p>
+        <strong>@L["Thanh toán"]:</strong> @L[Payments.MethodText(Model.PaymentMethod)] · @await Html.PartialAsync("_PaymentStatus", Model)
+        @if (Model.PaidAt != null)
+        {
+            @:· @Model.PaidAt.Value.ToString("HH:mm") @L.Date(Model.PaidAt)
+        }
+        @if (admin && Model.PaymentRef != null)
+        {
+            @:· @L["Mã giao dịch VNPAY"]: @Model.PaymentRef
+        }
+    </p>
+    @if (mine && state == Payments.Waiting && Model.Status == "0")
+    {
+        <p>@L["Đơn được giữ 24 giờ để chờ thanh toán. Quá thời gian này đơn sẽ tự huỷ."]</p>
+    }
+    </div>
     <div class="table-responsive">
         <table class="table cart-table">
             <thead>
@@ -96,5 +135,24 @@
     <div class="cart-summary">
         @L["Total"]: @L.Money(Model.OrderDetails.Sum(d => d.UnitPrice * d.Quantity))
     </div>
-    <a href="@(mine ? "/Order/History" : "/Admin/Orders")" class="btn btn-accent">@L["Quay lại"]</a>
+    <div class="order-actions">
+        <a href="@(mine ? "/Order/History" : "/Admin/Orders")" class="btn btn-accent">@L["Quay lại"]</a>
+        @if (mine && state == Payments.Waiting && Model.Status == "0" && Vnpay.IsEnabled)
+        {
+            <form method="post" action="/Payment/Pay/@Model.Id"><button type="submit" class="btn btn-primary">@L["Thanh toán ngay"]</button></form>
+        }
+        @if (admin && (state is Payments.Refund or Payments.Refunded || Model.PaymentMethod != Payments.Vnpay && state is Payments.Collect or Payments.Paid))
+        {
+            var done = state is Payments.Collect or Payments.Refund;
+            <form method="post" action="/Admin/MarkPayment/@Model.Id">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="done" value="@(done ? "true" : "false")" />
+                <button type="submit" class="btn btn-primary">@L[state switch
+                {
+                    Payments.Collect => "Đánh dấu đã thu tiền", Payments.Paid => "Bỏ đánh dấu đã thu tiền",
+                    Payments.Refund => "Đánh dấu đã hoàn tiền", _ => "Bỏ đánh dấu đã hoàn tiền"
+                }]</button>
+            </form>
+        }
+    </div>
 </div>

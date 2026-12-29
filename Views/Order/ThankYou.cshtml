@@ -1,3 +1,4 @@
+@model WebBanSach.Models.Order
 @{
     ViewBag.Title = "Order Completed";
 }
@@ -12,8 +13,17 @@
         text-align: center;
         font-size: 25px;
     }
+    p.order-line { font-size: 18px; margin-bottom: 10px; }
+    @@media (max-width: 600px) {
+        h2 { font-size: 36px; }
+        p { font-size: 20px; }
+    }
 </style>
 
-<h2>@L["Thank you for your order!"]</h2>
-<p>@L["We will process it shortly."]</p>
-<p><a href="/Order/History">@L["History order"]</a></p>
+<div class="container py-4">
+    <h2>@L["Thank you for your order!"]</h2>
+    <p>@L["We will process it shortly."]</p>
+    <p class="order-line"><strong>@(L.IsVi ? "Đơn hàng" : "Order") #@Model.Id</strong> · @L.Money(Model.Total()) · @await Html.PartialAsync("_PaymentStatus", Model)</p>
+    <p class="order-line">@L["Giao tới"]: @Model.ReceiverName, @Model.Phone, @Model.Address, @Model.City</p>
+    <p class="order-line"><a href="/Order/Detail/@Model.Id">@L["Chi tiết đơn hàng"]</a> · <a href="/Order/History">@L["History order"]</a></p>
+</div>

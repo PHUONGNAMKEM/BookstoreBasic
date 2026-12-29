@@ -388,3 +388,9 @@ EXEC sp_addextendedproperty @name = N'sach_tieng_viet', @value = N'1';
 COMMIT;
 END
 GO
+-- Thông tin giao hàng và thanh toán của đơn. Đơn cũ được coi là trả tiền khi nhận hàng.
+IF COL_LENGTH('Orders', 'PaymentMethod') IS NULL
+    ALTER TABLE Orders ADD ReceiverName NVARCHAR(100) NULL, Phone NVARCHAR(20) NULL, Address NVARCHAR(300) NULL, City NVARCHAR(50) NULL,
+        Note NVARCHAR(300) NULL, PaymentMethod NVARCHAR(10) NOT NULL CONSTRAINT DF_Orders_PaymentMethod DEFAULT N'COD',
+        PaidAt DATETIME2 NULL, RefundedAt DATETIME2 NULL, PaymentRef NVARCHAR(50) NULL;
+GO

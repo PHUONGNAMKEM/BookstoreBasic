@@ -27,6 +27,27 @@ namespace WebBanSach.Models
         [DataType(DataType.Password)] public string Password { get; set; }
     }
 
+    public class CheckoutViewModel
+    {
+        public string ReceiverName { get; set; }
+        public string Phone { get; set; }
+        public string City { get; set; }
+        public string Address { get; set; }
+        public string Note { get; set; }
+        public string PaymentMethod { get; set; } = Payments.Cod;
+    }
+
+    /// <summary>Bộ lọc ở trang quản lý đơn hàng, dùng chung cho danh sách và file Excel.</summary>
+    public class OrderFilter
+    {
+        public string Q { get; set; }
+        public DateTime? From { get; set; }
+        public DateTime? To { get; set; }
+        public string Status { get; set; }
+        public string Payment { get; set; }
+        public string City { get; set; }
+    }
+
     public class HomeViewModel
     {
         public List<Book> FeaturedBooks { get; set; }

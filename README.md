@@ -34,3 +34,16 @@ Khách hỏi bằng tiếng Việt hoặc tiếng Anh, trợ lý tra kho sách t
 | `Views/Shared/_ChatWidget.cshtml`, `wwwroot/Asset/js/chat.js`, `wwwroot/Asset/css/chat.css` | Giao diện khung chat |
 
 Lấy khoá ở https://aistudio.google.com/apikey rồi chạy `bash deploy/set-gemini-key.sh` trên VPS. Chạy trên máy thì đặt biến môi trường `Gemini__ApiKey`. Chưa có khoá thì khung chat tự ẩn. Không ghi khoá vào code hay đưa lên GitHub.
+
+## Thanh toán và giao hàng
+
+Trang đặt hàng hỏi người nhận, số điện thoại, địa chỉ và cách thanh toán: trả tiền khi nhận hàng, hoặc qua cổng VNPAY.
+
+| File | Việc |
+|---|---|
+| `Services/Vnpay.cs` | Tạo link thanh toán, kiểm tra chữ ký, tự huỷ đơn quá 24 giờ chưa trả tiền |
+| `Controllers/PaymentController.cs` | Nhận kết quả từ VNPAY (`/Payment/VnpayReturn` cho khách, `/Payment/VnpayIpn` cho máy chủ VNPAY) |
+| `Models/Payments.cs` | Tình trạng tiền của đơn |
+| `Services/OrderExcel.cs` | File Excel tải ở trang quản lý đơn hàng |
+
+Đang dùng môi trường thử nghiệm của VNPAY, không trừ tiền thật. Đăng ký ở https://sandbox.vnpayment.vn/devreg/ để nhận mã website và khoá, rồi chạy `bash deploy/set-vnpay-key.sh` trên VPS. Chạy trên máy thì đặt biến môi trường `Vnpay__TmnCode`, `Vnpay__HashSecret`. Chưa có khoá thì web chỉ hiện trả tiền khi nhận hàng. Không ghi khoá vào code hay đưa lên GitHub.

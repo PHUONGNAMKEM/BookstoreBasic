@@ -7,6 +7,9 @@
 
 @{
     ViewBag.Title = "Quản lý đơn hàng";
+    OrderFilter f = ViewBag.Filter;
+    int page = ViewBag.CurrentPage, pages = ViewBag.TotalPages;
+    object Query(int p) => new { f.Q, From = f.From?.ToString("yyyy-MM-dd"), To = f.To?.ToString("yyyy-MM-dd"), f.Status, f.Payment, f.City, page = p > 1 ? (int?)p : null };
 }
 
 
@@ -150,6 +153,37 @@
         color: #28a745;
     }
 
+    .order-filter { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; margin: 20px 0; }
+        .order-filter label { margin: 0; font-size: 14px; font-weight: 600; color: #343a40; }
+        .order-filter input, .order-filter select { display: block; width: 170px; height: 42px; margin: 4px 0 0; padding: 8px 10px; border: 1px solid #ced4da; border-radius: 5px; font-size: 14px; }
+        .order-filter .btn { font-weight: 600; }
+        .order-filter .btn, .order-tools .btn { height: 42px; margin: 0; padding: 0 18px; line-height: 40px; }
+
+    .order-tools { display: flex; flex-wrap: wrap; gap: 12px; }
+
+    .order-totals { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; }
+        .order-totals div { flex: 1; min-width: 150px; padding: 12px 16px; background-color: #fff; border-radius: 6px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); font-size: 14px; }
+        .order-totals strong { display: block; font-size: 20px; color: #343a40; }
+
+    .order-table td { font-size: 14px; line-height: 1.5; vertical-align: middle; }
+    .order-table td, .order-table th { padding: 12px 10px !important; }
+    .order-table th, .order-table td.nowrap { white-space: nowrap; }
+    .order-table .actions { white-space: nowrap; text-align: center; }
+        .order-table .actions > * { display: inline-block; margin: 0 5px; }
+        .order-table .actions button { height: auto; margin: 0; padding: 0; border: 0; background: none; color: #28a745; line-height: 1; }
+    /* Bảng rộng thì cuộn trong khung, không đẩy cả trang */
+    .admin-main-content { min-width: 0; }
+        .admin-main-content .table-container { overflow-x: auto; }
+    @@media (max-width: 768px) {
+        .admin-container { flex-direction: column; }
+        .admin-sidebar { width: 100%; }
+        .admin-main-content { padding: 20px 15px; }
+        .order-filter label { flex: 1 1 45%; }
+            .order-filter input, .order-filter select { width: 100%; }
+    }
+
+    .order-address { min-width: 200px; max-width: 320px; overflow-wrap: anywhere; }
+
     /* Đảm bảo hình ảnh không vượt quá ô */
     .table img {
         max-width: 100px;
@@ -165,22 +199,83 @@
     <!-- Main content -->
     <div class="admin-main-content">
         <h2>@L["Danh sách đơn hàng"]</h2>
-        <a class="btn btn-accent" href="@Url.Action("Create_order", "Admin")">@L["Create a new order"]</a>
-        <br />  <br />
+        @if (TempData["OrderMessage"] != null)
+        {
+            <div class="alert alert-warning">@TempData["OrderMessage"]</div>
+        }
+        <div class="order-tools">
+            <a class="btn btn-accent" href="@Url.Action("Create_order", "Admin")">@L["Create a new order"]</a>
+            <a class="btn btn-primary" href="@Url.Action("ExportOrders", "Admin", Query(1))">@L["Xuất Excel"]</a>
+        </div>
+
+        <form method="get" action="/Admin/Orders" class="order-filter">
+            <label>@L["Tìm đơn"]<input type="search" name="Q" value="@f.Q" placeholder="@L["Mã đơn, tên, SĐT, địa chỉ"]" /></label>
+            <label>@L["Từ ngày"]<input type="date" name="From" value="@f.From?.ToString("yyyy-MM-dd")" /></label>
+            <label>@L["Đến ngày"]<input type="date" name="To" value="@f.To?.ToString("yyyy-MM-dd")" /></label>
+            <label>
+                @L["Trạng thái"]
+                <select name="Status">
+                    <option value="">@L["Tất cả"]</option>
+                    <option value="0" selected="@(f.Status == "0")">@L["Đang xử lý"]</option>
+                    <option value="1" selected="@(f.Status == "1")">@L["Đã xử lý"]</option>
+                    <option value="2" selected="@(f.Status == "2")">@L["Đã hủy"]</option>
+                </select>
+            </label>
+            <label>
+                @L["Thanh toán"]
+                <select name="Payment">
+                    <option value="">@L["Tất cả"]</option>
+                    @foreach (var s in Payments.States)
+                    {
+                        <option value="@s" selected="@(f.Payment == s)">@L[Payments.Text(s)]</option>
+                    }
+                </select>
+            </label>
+            <label>
+                @L["Tỉnh/Thành phố"]
+                <select name="City">
+                    <option value="">@L["Tất cả"]</option>
+                    @foreach (var c in Payments.Cities)
+                    {
+                        <option value="@c" selected="@(f.City == c)">@c</option>
+                    }
+                </select>
+            </label>
+            <button type="submit" class="btn btn-primary">@L["Lọc"]</button>
+            <a href="/Admin/Orders" class="btn btn-light">@L["Bỏ lọc"]</a>
+        </form>
+
+        <div class="order-totals">
+            <div>@L["Số đơn"]<strong>@ViewBag.Count</strong></div>
+            <div>@L["Cần giao"]<strong>@ViewBag.ToDeliver</strong></div>
+            <div>@L["Đã nhận tiền"]<strong>@L.Money((decimal)ViewBag.Paid)</strong></div>
+            <div>@L["Chưa thu tiền"]<strong>@L.Money((decimal)ViewBag.Collect)</strong></div>
+            @if (ViewBag.Refund > 0)
+            {
+                <div>@L["Đơn cần hoàn tiền"]<strong class="text-danger">@ViewBag.Refund</strong></div>
+            }
+        </div>
+
         <!-- Bọc bảng trong div có thanh cuộn -->
         <div class="table-container">
-            <table class="table">
+            <table class="table order-table">
                 <tr>
                     <th>@L["ID"]</th>
                     <th>@L["Ngày đặt"]</th>
-
-                    <th>@L["Trạng thái"]</th>
+                    <th>@L["Người nhận"]</th>
+                    <th>@L["Địa chỉ"]</th>
                     <th>@L["Tổng tiền"]</th>
+                    <th>@L["Thanh toán"]</th>
+                    <th>@L["Trạng thái"]</th>
                     <th style="text-align:center">@L["Chức năng"]</th>
                 </tr>
-
+                @if (Model.Count == 0)
+                {
+                    <tr><td colspan="8" class="text-center">@L["Không có đơn nào."]</td></tr>
+                }
                 @foreach (var order in Model)
                 {
+                    var state = order.State();
                     <tr class="@(
                         order.Status == "0" ? "table-warning" :
                         order.Status == "1" ? "table-success" :
@@ -188,41 +283,56 @@
                     )">
                         <td>@order.Id</td>
                         <td>@L.Date(order.OrderDate)</td>
-
-                        <td>
-                            @await Html.PartialAsync("_OrderStatus", order.Status)
-
-               
-               
-                            </td>
-
-                            <td>@L.Money(order.OrderDetails.Sum(x => x.UnitPrice * x.Quantity))</td>
-                            <td style="text-align:center">
-                                <a title="@L["Chi tiết"]" href="/Order/Detail/@order.Id" style="margin-right:10px">
-                                    <i class="fas fa-eye"></i>
-                                </a>
-                                @if (order.Status != "2")
-                                {
-                                    <a title="@L["Duyệt đơn"]" href="@Url.Action("ConfirmOrder", "Admin", new { Id = order.Id })"
-                                       style="margin-right:10px; color:green;">
-                                        <i class="fas fa-check-circle"></i>
-                                    </a>
-                                }
-                                else
-                                {
-                                    <i class="fas fa-check-circle" style="margin-right:10px; color:gray; opacity:0.5; cursor: not-allowed;"
-                                       title="@L["Đơn đã hủy - không thể duyệt"]"></i>
-                                }
-                                <a style="margin-right:10px" href="@Url.Action("Delete_order", "Admin", new {id=order.Id})">
-                                    <i class="fas fa-trash-alt"></i>
-                                </a>
-                                <a href="@Url.Action("Edit_order", "Admin", new {id=order.Id})">
-                                    <i class="fas fa-pen-alt"></i>
-                                </a>
-                            </td>
-                        </tr>
+                        <td>@order.ReceiverName<br />@order.Phone</td>
+                        <td class="order-address">
+                            @if (order.City != null)
+                            {
+                                @order.Address<br /><strong>@order.City</strong>
+                            }
+                        </td>
+                        <td>@L.Money(order.Total())</td>
+                        <td class="nowrap">@L[order.PaymentMethod == Payments.Vnpay ? "VNPAY" : "Khi nhận hàng"]<br />@await Html.PartialAsync("_PaymentStatus", order)</td>
+                        <td class="nowrap">@await Html.PartialAsync("_OrderStatus", order.Status)</td>
+                        <td class="actions">
+                            <a title="@L["Chi tiết"]" href="/Order/Detail/@order.Id"><i class="fas fa-eye"></i></a>
+                            @if (order.Status == "0" && state != Payments.Waiting)
+                            {
+                                <a title="@L["Duyệt đơn"]" href="@Url.Action("ConfirmOrder", "Admin", new { Id = order.Id })" style="color:green;"><i class="fas fa-check-circle"></i></a>
+                            }
+                            else
+                            {
+                                <i class="fas fa-check-circle" style="color:gray; opacity:0.5; cursor: not-allowed;"
+                                   title="@L[order.Status == "2" ? "Đơn đã hủy - không thể duyệt" : order.Status == "1" ? "Đơn đã duyệt" : "Chờ thanh toán"]"></i>
+                            }
+                            @if (state is Payments.Collect or Payments.Refund)
+                            {
+                                var text = L[state == Payments.Collect ? "Đánh dấu đã thu tiền" : "Đánh dấu đã hoàn tiền"];
+                                <form method="post" action="/Admin/MarkPayment/@order.Id" data-confirm="@text: #@order.Id?" onsubmit="return confirm(this.dataset.confirm)">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="done" value="true" />
+                                    <button type="submit" title="@text" aria-label="@text"><i class="fas fa-money-bill-wave"></i></button>
+                                </form>
+                            }
+                            <a title="@L["Xóa"]" href="@Url.Action("Delete_order", "Admin", new {id=order.Id})"><i class="fas fa-trash-alt"></i></a>
+                            <a title="@L["Sửa đơn hàng"]" href="@Url.Action("Edit_order", "Admin", new {id=order.Id})"><i class="fas fa-pen-alt"></i></a>
+                        </td>
+                    </tr>
                 }
             </table>
         </div>
+        @if (pages > 1)
+        {
+            <div class="text-center mt-3">
+                @if (page > 1)
+                {
+                    <a class="btn btn-light" href="@Url.Action("Orders", "Admin", Query(page - 1))">«</a>
+                }
+                <span class="mx-2">@(page) / @(pages)</span>
+                @if (page < pages)
+                {
+                    <a class="btn btn-light" href="@Url.Action("Orders", "Admin", Query(page + 1))">»</a>
+                }
+            </div>
+        }
     </div>
 </div>
